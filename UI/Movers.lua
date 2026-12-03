@@ -555,11 +555,26 @@ ns.OnReady(function()
 		HideBoxes()
 	end, Movers)
 
-	-- A layout switch while Edit Mode is open moves everything: put the boxes back over their frames.
+	-- A layout switch while Edit Mode is open moves everything: put the boxes back over their frames. A setting
+	-- can also make a mover available or unavailable (Separate Call Bars), so boxes come and go here too.
 	ns.RegisterRefresher(function()
 		if not editModeActive then return end
-		for def, box in pairs(boxes) do
-			if box:IsShown() and not box.dragging then def.anchorBox(box) end
+		for _, def in ipairs(defs) do
+			local box = boxes[def]
+			if def.isAvailable() then
+				if not box then
+					box = CreateBox(def)
+					boxes[def] = box
+				end
+				if not box:IsShown() then
+					SetBoxSelected(box, false)
+					box:Show()
+				end
+				if not box.dragging then def.anchorBox(box) end
+			elseif box and box:IsShown() then
+				if selected == def then Select(nil) end
+				box:Hide()
+			end
 		end
 		if dialog and dialog:IsShown() and not dialog.rows:IsMenuOpen() then dialog:Refresh() end
 	end)

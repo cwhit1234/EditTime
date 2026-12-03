@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.0.4] - 2026-12-03
+
+### Added
+- Separate Call Bars for the Totem Bar (Shaman): two more totem bars next to Blizzard's, so Call of
+  the Elements, Call of the Spirits and Call of the Ancestors can all be on screen at once. Each bar
+  can switch its Call and change its totems just like Blizzard's, and snaps in Edit Mode.
+- Orientation and Flyout Direction for Blizzard's Totem Bar and the Call bars: horizontal with the
+  flyouts opening up or down, or vertical with them opening left or right.
+- Current Stance Only for the Stance Bar: one button showing the stance you're in, with a flyout to
+  pick another that opens up, down, left or right and works in combat.
+- Show Spell Icon for the Cast Bar once it's unlocked from the Player Frame, placing the spell icon
+  beside the bar just like Blizzard does while it's locked.
+
 ## [1.0.3] - 2026-11-27
 
 ### Added

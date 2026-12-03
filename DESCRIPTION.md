@@ -11,6 +11,8 @@ a panel attached to Blizzard's own settings window, styled to match. Every setti
   vertical micro menu as tall as the minimap. Works with the cast bar, Personal Resource Display, experience and
   reputation bars, swing timer bars, damage meter, chat frame, bags and micro menu, and keeps up as the other
   frame changes size.
+- **Cast Bar spell icon.** Show the spell icon beside the Cast Bar after unlocking it from the Player Frame,
+  just like Blizzard does while it's locked.
 - **Visibility.** Always, In Combat, Out of Combat or Hidden for the minimap, quest tracker, experience and
   reputation bars, bags and micro menu.
 - **Raid frame growth.** Grow your raid frames from the center, or in any direction, so a centered healing
@@ -19,6 +21,11 @@ a panel attached to Blizzard's own settings window, styled to match. Every setti
   show power bars for tanks and healers.
 - **Unit frame options.** Class / Reaction health bar colors for the Player, Target, Focus, Target of Target and
   Focus Target frames, each set on its own.
+- **Separate Call Bars.** Shamans can show a totem bar for each Call (Elements, Spirits and Ancestors) at the
+  same time, each able to switch Calls and change totems like Blizzard's bar. Every totem bar, Blizzard's
+  included, can be horizontal or vertical, with flyouts opening the way you choose.
+- **Current Stance Only.** Shrink the Stance Bar to the stance you're in, with a flyout to switch that works in
+  combat.
 - **Tooltip anchor.** Keep tooltips at their Edit Mode position or attach them to your cursor, with adjustable
   X and Y offsets. Hide the health bar under unit tooltips, and make tooltips disappear instantly instead of
   fading.

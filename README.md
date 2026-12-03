@@ -27,6 +27,10 @@ Blizzard only gives the Cast Bar a Bar Size setting, which scales the whole bar.
 from the Player Frame and moved, EditTime adds a **Bar Width** slider so you can make it wider (or narrower)
 without changing its height. Match Width takes over while it's set.
 
+**Show Spell Icon** (Cast Bar) shows the icon of the spell you're casting beside the unlocked Cast Bar, in the
+same spot Blizzard puts it while the bar is locked under the Player Frame. While the bar is locked, Blizzard
+already shows the icon, so the option is greyed out.
+
 Bags and the Micro Menu scale evenly so the buttons keep their shape. Since a single scale can only fit one
 target, choosing a width match clears the height match and vice versa. Any Edit Mode frame can be the one you
 match to, including Cooldown Viewer groups, action bars and unit frames.
@@ -61,6 +65,29 @@ power bar, because that position is shared with Blizzard's protected private aur
 Reaction. With Class / Reaction, players show in their class color, and everyone else is red, yellow or green
 depending on how they feel about you, or grey when they're tapped by someone else or offline. Each frame has its
 own setting, so you can color your target by class and keep your own frame green.
+
+### Totem Bar
+
+**Separate Call Bars** (Totem Bar, Shaman) adds two more totem bars, so Call of the Elements, Call of the Spirits
+and Call of the Ancestors can all be on screen at once instead of switching between them. Blizzard's own bar stays
+as bar 1. The new bars start on the second and third Call and work the same way as Blizzard's: hover the Call
+button and click the arrow to choose which Call the bar shows, or hover a totem and click its arrow to pick a
+different totem for that slot. Totem changes made on any bar show up on the others right away. Changing totems
+works out of combat, as with Blizzard's bar. Move the bars in Edit Mode like any other frame, with grid and frame
+snapping.
+
+**Orientation** and **Flyout Direction** (Totem Bar and each Call bar) lay a bar out horizontally or vertically
+and choose which way its flyouts open: up or down for a horizontal bar, right or left for a vertical one. Each bar
+has its own settings. Blizzard's bar can only change its layout out of combat, so a change made during a fight
+applies when combat ends.
+
+### Stance Bar
+
+**Current Stance Only** shrinks the Stance Bar to a single button showing the stance, form, aura or presence
+you're in. Click it to open a flyout with all of them and click one to switch. The flyout works in combat and
+closes once you pick. **Flyout Direction** chooses whether it opens up (the default), down, left or right. Your
+stance keybinds keep working as before. While Edit Mode is open the full bar is shown so you can select and move
+it.
 
 ### Tooltip
 

@@ -24,6 +24,7 @@ UI\Movers.lua
 
 # Features
 Features\SizeMatch.lua
+Features\CastBarIcon.lua
 Features\Visibility.lua
 Features\RaidGrowth.lua
 Features\GroupLayout.lua
@@ -32,6 +33,8 @@ Features\UnitFrameText.lua
 Features\HealthBarColor.lua
 Features\Tooltip.lua
 Features\ExtraMovers.lua
+Features\TotemBars.lua
+Features\StanceBar.lua
 Features\TextOptions.lua
 
 # Edit Mode settings panel (loads last so every feature's options are registered)

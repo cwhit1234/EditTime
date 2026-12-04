@@ -11,7 +11,8 @@
 -- pickers aren't protected, so they're turned right after Blizzard opens them, even in combat.
 --
 -- Safety: nothing of Blizzard's bar is touched. The buttons are EditTime's own secure buttons, built from
--- SecureActionButtonTemplate + ActionButtonTemplate (a combination Blizzard's action button code supports):
+-- ActionButtonTemplate + SecureActionButtonTemplate. The secure template goes last: ActionButtonTemplate brings in
+-- FlyoutButtonTemplate's OnClick, and of two templates with the same script, the later one wins.
 --   * totem slots use the "action" type on the same multi-cast action slots Blizzard's bar uses,
 --   * Call and Recall use the "spell" type,
 --   * the totem picker uses Blizzard's secure "multispell" type, which calls SetMultiCastSpell securely.
@@ -461,7 +462,7 @@ end
 local Bar = {}
 
 function Bar:CreateSpellButton(isSummon)
-	local button = CreateFrame("CheckButton", nil, self.frame, "SecureActionButtonTemplate, ActionButtonTemplate")
+	local button = CreateFrame("CheckButton", nil, self.frame, "ActionButtonTemplate, SecureActionButtonTemplate")
 	StyleButton(button)
 	AddOverlay(button, SPELL_BUTTON_BORDER)
 	button:SetAttribute("type", "spell")
@@ -487,7 +488,7 @@ function Bar:CreateSlot(index)
 	holder.background:SetTexture(TOTEM_TEXTURE)
 	holder.background:SetAllPoints()
 
-	local button = CreateFrame("CheckButton", nil, self.frame, "SecureActionButtonTemplate, ActionButtonTemplate")
+	local button = CreateFrame("CheckButton", nil, self.frame, "ActionButtonTemplate, SecureActionButtonTemplate")
 	StyleButton(button)
 	button:SetAllPoints(holder)
 	button:SetAttribute("type", "action")

@@ -5,8 +5,10 @@
 -- through them. EditTime's button is a child of Blizzard's bar, so it shows and hides exactly when the bar does
 -- (vehicles, the bar's own visibility setting). Its alpha ignores the bar's.
 --
--- The flyout works in combat: opening and closing it happen in secure snippets (SecureHandlerWrapScript), and the
--- stance buttons inside are secure "spell" buttons. Layout and fading only change out of combat. While Edit Mode is
+-- The flyout works in combat: opening and closing it happen in secure snippets (SecureHandlerWrapScript), and each
+-- stance button inside is a secure "click" button that clicks Blizzard's own stance button for that stance, so the
+-- stance changes through StanceBar:Select and CastShapeshiftForm exactly as Blizzard's bar and keybinds do it.
+-- Layout and fading only change out of combat. While Edit Mode is
 -- open Blizzard's bar is shown as usual so it can be selected and moved.
 local _, ns = ...
 
@@ -104,12 +106,13 @@ end
 
 local main, flyout
 local flyoutButtons = {}
+local lastForm -- the stance last active, shown (greyed) while none is, e.g. after dying
 
 local function CreateFlyoutButton(index)
-	local button = CreateFrame("CheckButton", nil, flyout, "SecureActionButtonTemplate, SmallActionButtonTemplate")
+	local button = CreateFrame("CheckButton", nil, flyout, "SmallActionButtonTemplate, SecureActionButtonTemplate")
 	button:RegisterForClicks("AnyUp")
 	button:SetAttribute("useOnKeyDown", false)
-	button:SetAttribute("type", "spell")
+	button:SetAttribute("type", "click")
 	button:SetScript("OnEnter", function(self)
 		GameTooltip_SetDefaultAnchor(GameTooltip, self)
 		GameTooltip:SetShapeshift(self.formIndex)
@@ -125,17 +128,36 @@ end
 
 local function UpdateVisuals()
 	if not main then return end
-	local current = GetShapeshiftForm and GetShapeshiftForm() or 0
 	local numForms = GetNumShapeshiftForms() or 0
+	-- The active stance as Blizzard's stance bar finds it: the form whose info says it's active.
+	local current = 0
+	for index = 1, numForms do
+		local _, isActive = GetShapeshiftFormInfo(index)
+		if isActive == true then
+			current = index
+			break
+		end
+	end
+
+	local active = current > 0 and current <= numForms
+	if active then
+		lastForm = current
+	elseif lastForm and lastForm > numForms then
+		lastForm = nil
+	end
+	-- With no stance active, show the last one (or the first) greyed out rather than an empty slot.
+	local shown = active and current or lastForm or (numForms > 0 and 1 or nil)
 
 	local texture, _, isCastable, spellID
-	if current > 0 and current <= numForms then
-		texture, _, isCastable, spellID = GetShapeshiftFormInfo(current)
+	if shown then
+		texture, _, isCastable, spellID = GetShapeshiftFormInfo(shown)
 	end
-	main.formIndex = current > 0 and current or nil
+	main.formIndex = shown
 	main.icon:SetTexture(texture)
 	main.icon:SetShown(texture ~= nil)
-	main.icon:SetVertexColor(isCastable == false and 0.4 or 1, isCastable == false and 0.4 or 1, isCastable == false and 0.4 or 1)
+	main.icon:SetDesaturated(not active)
+	local shade = (isCastable == false or not active) and 0.4 or 1
+	main.icon:SetVertexColor(shade, shade, shade)
 	SetSpellCooldown(main.cooldown, spellID)
 	main:SetChecked(false)
 
@@ -200,12 +222,13 @@ local function Layout()
 	local direction = GetDirection()
 	local g = GROWTH[direction]
 	local numForms = GetNumShapeshiftForms() or 0
+	numForms = math.min(numForms, #StanceBar.actionButtons)
 	local previous = main
 	for index = 1, numForms do
 		local button = flyoutButtons[index] or CreateFlyoutButton(index)
-		local _, _, _, spellID = GetShapeshiftFormInfo(index)
 		button.formIndex = index
-		button:SetAttribute("spell", spellID)
+		-- Blizzard's stance button for this stance; clicking it runs StanceBar:Select(index).
+		button:SetAttribute("clickbutton", StanceBar.actionButtons[index])
 		button:ClearAllPoints()
 		local gap = index == 1 and FIRST_GAP or GAP
 		button:SetPoint(g.near, previous, g.far, g.ux * gap, g.uy * gap)

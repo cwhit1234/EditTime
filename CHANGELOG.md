@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.5] - 2026-12-04
+
+### Fixed
+- Current Stance Only: choosing a stance from the flyout now switches to it.
+- Totem Bars 2 and 3: clicking the Call, Recall and totem buttons now casts them.
+- Current Stance Only: when no stance is active, for example after dying, the button shows your
+  last stance greyed out instead of an empty slot.
+
 ## [1.0.4] - 2026-12-03
 
 ### Added

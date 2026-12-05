@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- Bronze Borders for the Chat Frame: gives the chat tabs, the chat edit box and the chat buttons
+  the same bronze borders as the unit frames, minimap and bag bar.
+
 ## [1.0.5] - 2026-12-04
 
 ### Fixed

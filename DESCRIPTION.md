@@ -26,6 +26,8 @@ a panel attached to Blizzard's own settings window, styled to match. Every setti
   included, can be horizontal or vertical, with flyouts opening the way you choose.
 - **Current Stance Only.** Shrink the Stance Bar to the stance you're in, with a flyout to switch that works in
   combat.
+- **Bronze chat borders.** Give the chat tabs, the chat edit box and the chat buttons the same bronze borders
+  as the rest of the UI.
 - **Tooltip anchor.** Keep tooltips at their Edit Mode position or attach them to your cursor, with adjustable
   X and Y offsets. Hide the health bar under unit tooltips, and make tooltips disappear instantly instead of
   fading.

@@ -119,9 +119,9 @@ def _dxt_blocks(data, width, height, fmt):
                 a0, a1 = block[0], block[1]
                 table = [a0, a1]
                 if a0 > a1:
-                    table += [((7 - i) * a0 + (i + 1) * a1) // 7 for i in range(6)]
+                    table += [((6 - i) * a0 + (i + 1) * a1) // 7 for i in range(6)]
                 else:
-                    table += [((5 - i) * a0 + (i + 1) * a1) // 5 for i in range(4)]
+                    table += [((4 - i) * a0 + (i + 1) * a1) // 5 for i in range(4)]
                     table += [0, 255]
                 bits = int.from_bytes(block[2:8], "little")
                 alpha = [table[(bits >> (3 * i)) & 7] for i in range(16)]

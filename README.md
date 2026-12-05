@@ -89,6 +89,13 @@ closes once you pick. **Flyout Direction** chooses whether it opens up (the defa
 stance keybinds keep working as before. While Edit Mode is open the full bar is shown so you can select and move
 it.
 
+### Chat Frame
+
+**Bronze Borders** gives the chat tabs, the box you type in and the chat buttons beside the chat the same bronze
+borders as the unit frames, minimap and bag bar. It uses recolored copies of Blizzard's own chat art, so every
+border keeps its exact shape and only changes color. Whisper windows and minimized windows get it too. While you
+type, the edit box still glows in the color of the channel you're talking in, as Blizzard draws it.
+
 ### Tooltip
 
 **Anchor** (HUD Tooltip) keeps tooltips at their Edit Mode position or attaches them to your cursor. With Cursor
@@ -185,5 +192,9 @@ mklink /J "<WoW folder>\_forever_\Interface\AddOns\EditTime" "<path to this repo
 ```
 
 The addon list icon is built from `Gallery/EditTimeLogo.png` with `python tools/build_logo.py`.
+
+The bronze chat textures in `Media/ChatBronze` are built with `python tools/build_chat_bronze.py` from the
+client's art export (run `ExportInterfaceFiles art` in the console at the login screen, with the game started
+with `-console`).
 
 To check for taint, run `/console taintLog 1`, play for a while, then look for EditTime in `Logs\taint.log`.

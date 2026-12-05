@@ -35,6 +35,7 @@ Features\Tooltip.lua
 Features\ExtraMovers.lua
 Features\TotemBars.lua
 Features\StanceBar.lua
+Features\ChatBronze.lua
 Features\TextOptions.lua
 
 # Edit Mode settings panel (loads last so every feature's options are registered)

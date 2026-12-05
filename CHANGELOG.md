@@ -1,10 +1,14 @@
 # Changelog
 
-## [Unreleased]
+## [1.0.6] - 2026-12-05
 
 ### Added
 - Bronze Borders for the Chat Frame: gives the chat tabs, the chat edit box and the chat buttons
   the same bronze borders as the unit frames, minimap and bag bar.
+- Square Minimap: a square minimap with rounded corners and a bronze border like Blizzard's ring,
+  filling the space the round map leaves empty.
+- Addon Compartment Beside Calendar for the Minimap: moves the addon compartment button to the
+  right of the calendar button.
 
 ## [1.0.5] - 2026-12-04
 

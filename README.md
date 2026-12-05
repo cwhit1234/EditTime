@@ -89,6 +89,18 @@ closes once you pick. **Flyout Direction** chooses whether it opens up (the defa
 stance keybinds keep working as before. While Edit Mode is open the full bar is shown so you can select and move
 it.
 
+### Minimap
+
+**Square Minimap** turns the round minimap into a square with rounded corners, framed by the same bronze band as
+Blizzard's ring, and grows the map to fill the space the ring sat in. The square starts below the addon
+compartment button so it never covers it, and the day and night indicator moves into its top right corner. It
+follows the minimap's Size setting and works with Rotate Minimap. Addons that place buttons around the minimap
+are told it's square, and buttons made with LibDBIcon move out to the new edge right away.
+
+**Addon Compartment Beside Calendar** moves the addon compartment button to the right of the calendar button,
+at the end of the zone header, instead of under it (or over it, with the header below the map). With Square
+Minimap on, this lets the square use the full height.
+
 ### Chat Frame
 
 **Bronze Borders** gives the chat tabs, the box you type in and the chat buttons beside the chat the same bronze
@@ -195,6 +207,7 @@ The addon list icon is built from `Gallery/EditTimeLogo.png` with `python tools/
 
 The bronze chat textures in `Media/ChatBronze` are built with `python tools/build_chat_bronze.py` from the
 client's art export (run `ExportInterfaceFiles art` in the console at the login screen, with the game started
-with `-console`).
+with `-console`). The square minimap's border and mask in `Media/SquareMinimap` are drawn by
+`python tools/build_square_minimap.py`.
 
 To check for taint, run `/console taintLog 1`, play for a while, then look for EditTime in `Logs\taint.log`.

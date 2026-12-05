@@ -55,6 +55,8 @@ L.TOTEM_BAR_3 = "Totem Bar 3"
 L.FLYOUT_DIRECTION = "Flyout Direction"
 L.CURRENT_STANCE_ONLY = "Current Stance Only"
 L.BRONZE_BORDERS = "Bronze Borders"
+L.SQUARE_MINIMAP = "Square Minimap"
+L.COMPARTMENT_BESIDE_CALENDAR = "Addon Compartment Beside Calendar"
 -- Fallbacks only; Blizzard's HUD_EDIT_MODE_SETTING_ACTION_BAR_ORIENTATION* and _BAGS_DIRECTION_* are used when present.
 L.ORIENTATION = "Orientation"
 L.HORIZONTAL = "Horizontal"

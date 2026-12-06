@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.0.7] - 2026-12-06
 
 ### Added
 - Hide Debuffs for the Target of Target and Focus Target frames: removes the small debuff icons

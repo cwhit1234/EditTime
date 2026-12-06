@@ -21,6 +21,8 @@ a panel attached to Blizzard's own settings window, styled to match. Every setti
   show power bars for tanks and healers.
 - **Unit frame options.** Class / Reaction health bar colors for the Player, Target, Focus, Target of Target and
   Focus Target frames, each set on its own.
+- **Totem timers.** Hide the sweep on the totem timers under the Player Frame, and give a timer a red animated glow
+  while you're out of that totem's range.
 - **Separate Call Bars.** Shamans can show a totem bar for each Call (Elements, Spirits and Ancestors) at the
   same time, each able to switch Calls and change totems like Blizzard's bar. Every totem bar, Blizzard's
   included, can be horizontal or vertical, with flyouts opening the way you choose.

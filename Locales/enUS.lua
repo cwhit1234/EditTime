@@ -57,6 +57,14 @@ L.CURRENT_STANCE_ONLY = "Current Stance Only"
 L.BRONZE_BORDERS = "Bronze Borders"
 L.SQUARE_MINIMAP = "Square Minimap"
 L.COMPARTMENT_BESIDE_CALENDAR = "Addon Compartment Beside Calendar"
+L.HIDE_TOTEM_SWIPE = "Hide Totem Timer Swipe"
+L.TOTEM_RANGE_WARNING = "Totem Range Warning"
+-- Totem buffs are named after the totem without this word ("Strength of Earth Totem" gives "Strength of Earth").
+L.TOTEM_SUFFIX = " Totem"
+-- Finds a totem's range in its spell description ("... party members within 30 yards"), used in combat.
+L.TOTEM_RANGE_PATTERN = "members? within (%d+) yards?"
+-- The spell that brings your totems back to you, matched by name.
+L.TOTEMIC_CALL = "Totemic Call"
 -- Fallbacks only; Blizzard's HUD_EDIT_MODE_SETTING_ACTION_BAR_ORIENTATION* and _BAGS_DIRECTION_* are used when present.
 L.ORIENTATION = "Orientation"
 L.HORIZONTAL = "Horizontal"

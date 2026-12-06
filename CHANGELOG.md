@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- Hide Totem Timer Swipe for the Player Frame: removes the sweep across the totem timers.
+- Totem Range Warning for the Player Frame: an animated red glow around a totem timer while
+  you're out of that totem's range, in and out of combat.
+
 ## [1.0.6] - 2026-12-05
 
 ### Added

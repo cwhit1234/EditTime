@@ -66,6 +66,21 @@ Reaction. With Class / Reaction, players show in their class color, and everyone
 depending on how they feel about you, or grey when they're tapped by someone else or offline. Each frame has its
 own setting, so you can color your target by class and keep your own frame green.
 
+### Totem Timers
+
+**Hide Totem Timer Swipe** (Player Frame) removes the dark sweep that drains across the round totem timers under
+the Player Frame. The time left still shows below each one.
+
+**Totem Range Warning** (Player Frame) puts an animated red glow around a totem timer's ring while you're too far
+from that totem to get its effect: a flash as it starts, then a pulsing ring with sparks circling it. Out of combat EditTime watches the totem's buff on you: once the
+buff from your own totem has been on you, losing it means you've left its range. Only the totems you have a timer
+for are checked, and the same buff from another shaman's totem doesn't count. In combat the game hides those buffs
+from addons, so EditTime switches to distance instead: it notes where you stood when the totem went down (or where
+you cast Totemic Call) and takes the totem's range from its spell description, like "party members within 30
+yards". Totems that neither give you a buff nor have such a range, such as Searing or Magma Totem, are never
+marked. The distance check only runs in combat while a totem with a range is down, a few times a second, and costs
+next to nothing. In places where the game also hides your position, the glow only works out of combat.
+
 ### Totem Bar
 
 **Separate Call Bars** (Totem Bar, Shaman) adds two more totem bars, so Call of the Elements, Call of the Spirits
@@ -208,6 +223,7 @@ The addon list icon is built from `Gallery/EditTimeLogo.png` with `python tools/
 The bronze chat textures in `Media/ChatBronze` are built with `python tools/build_chat_bronze.py` from the
 client's art export (run `ExportInterfaceFiles art` in the console at the login screen, with the game started
 with `-console`). The square minimap's border and mask in `Media/SquareMinimap` are drawn by
-`python tools/build_square_minimap.py`.
+`python tools/build_square_minimap.py`, and the totem range glow in `Media/TotemGlow` by
+`python tools/build_totem_glow.py`.
 
 To check for taint, run `/console taintLog 1`, play for a while, then look for EditTime in `Logs\taint.log`.

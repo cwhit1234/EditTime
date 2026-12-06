@@ -31,6 +31,7 @@ Features\GroupLayout.lua
 Features\UnitFrameElements.lua
 Features\UnitFrameText.lua
 Features\HealthBarColor.lua
+Features\TotemTimers.lua
 Features\Tooltip.lua
 Features\ExtraMovers.lua
 Features\TotemBars.lua

@@ -66,6 +66,12 @@ Reaction. With Class / Reaction, players show in their class color, and everyone
 depending on how they feel about you, or grey when they're tapped by someone else or offline. Each frame has its
 own setting, so you can color your target by class and keep your own frame green.
 
+### Buffs and Debuffs
+
+**Stop Aura Flashing** (Buff Frame and Debuff Frame) stops the flashing Blizzard gives a buff or debuff once it has
+less than 31 seconds left. Short auras start under that, which is why some of them flash as soon as they appear.
+With the option on they stay fully visible, and the time left still shows below each one.
+
 ### Swing Timers
 
 **Only While Attacking** (each Swing Timer bar) makes the bar work like the cast bar: it only shows while you're

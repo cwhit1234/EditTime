@@ -36,6 +36,7 @@ Features\Tooltip.lua
 Features\ExtraMovers.lua
 Features\TotemBars.lua
 Features\SwingTimers.lua
+Features\AuraFlash.lua
 Features\StanceBar.lua
 Features\ChatBronze.lua
 Features\Minimap.lua

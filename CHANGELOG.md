@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Added
+- Stop Aura Flashing for the Buff Frame and Debuff Frame: auras stay fully visible instead of
+  flashing when they have less than 31 seconds left.
 - Only While Attacking for the Swing Timer bars: like the cast bar, a bar only shows while you're
   attacking with that weapon and until the current swing finishes.
 - Show Weapon Speed for the Swing Timer bars: the weapon's speed instead of 0.0 between swings.

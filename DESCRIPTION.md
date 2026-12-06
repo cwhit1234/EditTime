@@ -21,6 +21,7 @@ a panel attached to Blizzard's own settings window, styled to match. Every setti
   show power bars for tanks and healers.
 - **Unit frame options.** Class / Reaction health bar colors for the Player, Target, Focus, Target of Target and
   Focus Target frames, each set on its own.
+- **Steady buffs and debuffs.** Stop buffs and debuffs from flashing when they have less than 31 seconds left.
 - **Swing timers.** Show a swing timer only while you're attacking with that weapon, like the cast bar, and show
   your weapon speed between swings instead of 0.0.
 - **Totem timers.** Hide the sweep on the totem timers under the Player Frame, and give a timer a red animated glow

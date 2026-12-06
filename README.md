@@ -66,6 +66,9 @@ Reaction. With Class / Reaction, players show in their class color, and everyone
 depending on how they feel about you, or grey when they're tapped by someone else or offline. Each frame has its
 own setting, so you can color your target by class and keep your own frame green.
 
+**Hide Debuffs** (Target of Target and Focus Target frames) removes the small debuff icons Blizzard shows beside
+each frame. The two frames are set separately.
+
 ### Buffs and Debuffs
 
 **Stop Aura Flashing** (Buff Frame and Debuff Frame) stops the flashing Blizzard gives a buff or debuff once it has

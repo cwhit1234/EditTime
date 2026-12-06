@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Added
+- Hide Debuffs for the Target of Target and Focus Target frames: removes the small debuff icons
+  beside each frame.
 - Stop Aura Flashing for the Buff Frame and Debuff Frame: auras stay fully visible instead of
   flashing when they have less than 31 seconds left.
 - Only While Attacking for the Swing Timer bars: like the cast bar, a bar only shows while you're

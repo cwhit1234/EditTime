@@ -20,7 +20,7 @@ a panel attached to Blizzard's own settings window, styled to match. Every setti
 - **Party and raid frame options.** Hide your own frame, hide the "Party" title, hide DPS role icons, and only
   show power bars for tanks and healers.
 - **Unit frame options.** Class / Reaction health bar colors for the Player, Target, Focus, Target of Target and
-  Focus Target frames, each set on its own.
+  Focus Target frames, each set on its own, and hide the debuff icons beside the Target of Target and Focus Target.
 - **Steady buffs and debuffs.** Stop buffs and debuffs from flashing when they have less than 31 seconds left.
 - **Swing timers.** Show a swing timer only while you're attacking with that weapon, like the cast bar, and show
   your weapon speed between swings instead of 0.0.

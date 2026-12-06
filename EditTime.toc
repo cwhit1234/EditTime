@@ -33,6 +33,7 @@ Features\UnitFrameText.lua
 Features\HealthBarColor.lua
 Features\TotemTimers.lua
 Features\Tooltip.lua
+Features\ToTDebuffs.lua
 Features\ExtraMovers.lua
 Features\TotemBars.lua
 Features\SwingTimers.lua

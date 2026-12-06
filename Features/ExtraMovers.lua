@@ -124,6 +124,9 @@ local function RegisterToT(key, label, parentName, defaultOffsets)
 	if portraits and portraits.available() then
 		options[#options + 1] = portraits
 	end
+	if ns.ToTDebuffsMoverOption then
+		options[#options + 1] = ns.ToTDebuffsMoverOption(def, parentName)
+	end
 	def.options = options[1] and options or nil
 	Movers.Register(def)
 end

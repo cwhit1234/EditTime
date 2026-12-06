@@ -61,6 +61,7 @@ L.HIDE_TOTEM_SWIPE = "Hide Totem Timer Swipe"
 L.SWING_ONLY_WHILE_ATTACKING = "Only While Attacking"
 L.SWING_SHOW_SPEED = "Show Weapon Speed"
 L.STOP_AURA_FLASH = "Stop Aura Flashing"
+L.HIDE_TOT_DEBUFFS = "Hide Debuffs"
 L.TOTEM_RANGE_WARNING = "Totem Range Warning"
 -- Totem buffs are named after the totem without this word ("Strength of Earth Totem" gives "Strength of Earth").
 L.TOTEM_SUFFIX = " Totem"

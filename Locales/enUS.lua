@@ -58,6 +58,8 @@ L.BRONZE_BORDERS = "Bronze Borders"
 L.SQUARE_MINIMAP = "Square Minimap"
 L.COMPARTMENT_BESIDE_CALENDAR = "Addon Compartment Beside Calendar"
 L.HIDE_TOTEM_SWIPE = "Hide Totem Timer Swipe"
+L.SWING_ONLY_WHILE_ATTACKING = "Only While Attacking"
+L.SWING_SHOW_SPEED = "Show Weapon Speed"
 L.TOTEM_RANGE_WARNING = "Totem Range Warning"
 -- Totem buffs are named after the totem without this word ("Strength of Earth Totem" gives "Strength of Earth").
 L.TOTEM_SUFFIX = " Totem"

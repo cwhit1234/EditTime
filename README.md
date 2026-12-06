@@ -66,6 +66,16 @@ Reaction. With Class / Reaction, players show in their class color, and everyone
 depending on how they feel about you, or grey when they're tapped by someone else or offline. Each frame has its
 own setting, so you can color your target by class and keep your own frame green.
 
+### Swing Timers
+
+**Only While Attacking** (each Swing Timer bar) makes the bar work like the cast bar: it only shows while you're
+attacking with that weapon, and until the swing in progress finishes. The Main Hand and Off Hand bars follow your
+auto attack, and the Ranged bar follows Auto Shot, Shoot or Throw. It works together with Blizzard's own Visibility
+setting, so with In Combat the bar shows in combat while you're attacking.
+
+**Show Weapon Speed** (each Swing Timer bar) shows the weapon's current speed, haste included, between swings
+instead of 0.0.
+
 ### Totem Timers
 
 **Hide Totem Timer Swipe** (Player Frame) removes the dark sweep that drains across the round totem timers under

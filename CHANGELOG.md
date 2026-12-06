@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Added
+- Only While Attacking for the Swing Timer bars: like the cast bar, a bar only shows while you're
+  attacking with that weapon and until the current swing finishes.
+- Show Weapon Speed for the Swing Timer bars: the weapon's speed instead of 0.0 between swings.
 - Hide Totem Timer Swipe for the Player Frame: removes the sweep across the totem timers.
 - Totem Range Warning for the Player Frame: an animated red glow around a totem timer while
   you're out of that totem's range, in and out of combat.

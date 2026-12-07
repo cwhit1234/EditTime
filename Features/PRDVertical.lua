@@ -288,20 +288,29 @@ end
 
 -- Bars --------------------------------------------------------------------------------------------------------------
 
+-- [text] = { horizontal end, vertical end }
+local TEXT_ENDS = {
+	LeftText = { "LEFT", "TOP" },        -- the percentage
+	RightText = { "RIGHT", "BOTTOM" },   -- the value
+	TextString = { "RIGHT", "BOTTOM" },  -- one of them alone, normally the value
+}
+
 local function StandBar(bar, up)
 	if not (bar and bar.SetOrientation) then return end
 	bar:SetOrientation(up and VERTICAL or HORIZONTAL)
 	Skin(bar, up)
 
-	-- Too narrow for text at the sides: center it.
-	for key, point in pairs({ TextString = "RIGHT", RightText = "RIGHT", LeftText = "LEFT" }) do
+	-- Bar text (TextStatusBar): LeftText holds the percentage and RightText the value when both show, TextString the
+	-- single one (normally the value). Horizontal they sit at the bar's left and right ends, 5 in (the XML anchors);
+	-- vertical the percentage goes to the top and the value to the bottom, 5 in.
+	for key, ends in pairs(TEXT_ENDS) do
 		local text = bar[key]
 		if text then
 			text:ClearAllPoints()
 			if up then
-				text:SetPoint("CENTER")
+				text:SetPoint(ends[2], 0, ends[2] == "TOP" and -5 or 5)
 			else
-				text:SetPoint(point, point == "LEFT" and 5 or -5, 0)
+				text:SetPoint(ends[1], ends[1] == "LEFT" and 5 or -5, 0)
 			end
 		end
 	end

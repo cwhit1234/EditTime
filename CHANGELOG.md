@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- The vertical Personal Resource Display shows incoming heals and absorbs on its health bar.
+- With Show Bar Text, the vertical Personal Resource Display shows the percentage at the top of each
+  bar and the value at the bottom, instead of both in the middle.
+
 ## [1.0.8] - 2026-12-07
 
 ### Added

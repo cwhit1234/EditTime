@@ -46,6 +46,11 @@ thick each bar is, Bar Padding the gap between them, and Bar Width how tall they
 instead, so the display can stand next to raid style party frames at exactly their height. Heal prediction, absorbs
 and the cost of the spell you're casting turn with the bars.
 
+**Click Casting** (Personal Resource Display) makes the display work with Blizzard's click casting, set up in the
+spellbook's Click Casting panel, the same way the Player Frame does. Left click targets you and right click opens
+your menu. Hovering the bars still shows their text, and the display shows and hides with Blizzard's Visibility
+setting, in and out of combat.
+
 ### Cooldown Manager
 
 **Hide Cooldown Swipe** (Essential Cooldowns, Utility Cooldowns and Tracked Buffs) removes the dark sweep across the

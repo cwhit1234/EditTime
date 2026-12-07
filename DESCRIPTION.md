@@ -15,6 +15,8 @@ a panel attached to Blizzard's own settings window, styled to match. Every setti
   just like Blizzard does while it's locked.
 - **Vertical Personal Resource Display.** Stand the health and power bars up side by side and match their height
   to another frame, like your raid style party frames.
+- **Click casting on the Personal Resource Display.** Heal or buff yourself by clicking its bars with your click
+  casting bindings.
 - **Cooldown Manager.** Hide the cooldown swipe on Essential Cooldowns, Utility Cooldowns and Tracked Buffs, and
   keep their icons centered without the gaps hidden or empty icons leave behind.
 - **Visibility.** Always, In Combat, Out of Combat or Hidden for the minimap, quest tracker, experience and

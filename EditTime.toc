@@ -24,6 +24,7 @@ UI\Movers.lua
 
 # Features
 Features\PRDVertical.lua
+Features\PRDClickCast.lua
 Features\SizeMatch.lua
 Features\CastBarIcon.lua
 Features\Visibility.lua

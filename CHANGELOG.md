@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Added
+- Click Casting for the Personal Resource Display: your click casting bindings, left click to target
+  yourself and right click for your menu work on its bars like on the Player Frame.
 - Orientation for the Personal Resource Display: Vertical stands the bars up side by side, and
   Match Height can then size them to another frame, such as raid style party frames.
 - Hide Cooldown Swipe for Essential Cooldowns, Utility Cooldowns and Tracked Buffs: no dark sweep

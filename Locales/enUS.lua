@@ -66,6 +66,8 @@ L.STOP_AURA_FLASH = "Stop Aura Flashing"
 L.HIDE_TOT_DEBUFFS = "Hide Debuffs"
 L.CDM_HIDE_SWIPE = "Hide Cooldown Swipe"
 L.CDM_CENTER_ICONS = "Center Icons"
+-- Fallback; Blizzard's CLICK_CASTING is used when present.
+L.CLICK_CASTING = "Click Casting"
 L.TOTEM_RANGE_WARNING = "Totem Range Warning"
 -- Totem buffs are named after the totem without this word ("Strength of Earth Totem" gives "Strength of Earth").
 L.TOTEM_SUFFIX = " Totem"

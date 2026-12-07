@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.0.9] - 2026-12-07
 
 ### Fixed
 - The vertical Personal Resource Display shows incoming heals and absorbs on its health bar.

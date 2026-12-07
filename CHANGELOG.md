@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.0.8] - 2026-12-07
 
 ### Added
 - Click Casting for the Personal Resource Display: your click casting bindings, left click to target

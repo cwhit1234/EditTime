@@ -8,9 +8,9 @@
 --
 -- Blizzard's code keeps running unchanged and keeps laying the display out horizontally. EditTime re-lays it out
 -- right after Blizzard's layout methods, and turns the pieces Blizzard draws for a horizontal bar on their side:
--- heal prediction, absorbs and heal absorbs on the health bar, the spell cost and the power spent and gained flashes
--- on the power bar, and each bar's fill and frame art (see Skin). Only the full power pulse has no vertical form
--- and is faded.
+-- incoming heals and absorbs on the health bar (see UpdatePredictions), the spell cost and the power spent and
+-- gained flashes on the power bar, and each bar's fill and frame art (see Skin). The full power pulse and the health
+-- bar's edge glows have no vertical form and are hidden.
 -- The display isn't protected; only widget methods are used, so nothing is tainted and it works in combat.
 local _, ns = ...
 
@@ -35,8 +35,6 @@ local vertical = setmetatable({}, { __mode = "k" }) -- [frame] = true while vert
 local length = setmetatable({}, { __mode = "k" })   -- [frame] = matched height, or nil for Blizzard's Bar Width
 local hooked = setmetatable({}, { __mode = "k" })
 local applied = setmetatable({}, { __mode = "k" })  -- [frame] = true while EditTime's vertical layout is on it
-local fills = setmetatable({}, { __mode = "k" })    -- [texture] = { rel, offset, size } as fractions of the bar
-local busy = false
 
 local function Plain(value)
 	if issecretvalue and issecretvalue(value) then return nil end
@@ -309,60 +307,6 @@ local function StandBar(bar, up)
 	end
 end
 
--- Fill textures: Blizzard anchors each one to the right of the one before and sizes its width as a share of the bar
--- (CompactUnitFrameUtil_UpdateFillBar, PersonalResourceDisplayMixin:UpdatePower). Vertical, the same shares go
--- upward from the top of the one before.
--- Its TOPLEFT anchor, or nil. secret is true when the anchors can't be read: in a group, other players' incoming
--- heals are secret, and so is the geometry Blizzard builds from them.
-local function TopLeftPoint(texture)
-	local count = texture:GetNumPoints()
-	if issecretvalue and issecretvalue(count) then return nil, nil, true end
-	for i = 1, count do
-		local point, rel, _, x = texture:GetPoint(i)
-		if issecretvalue and (issecretvalue(point) or issecretvalue(x)) then return nil, nil, true end
-		if point == "TOPLEFT" then return rel, x end
-	end
-	return nil
-end
-
-local function StandFill(texture, bar)
-	if not (texture and bar and Plain(texture:IsShown())) then return end
-	local thickness, barLength = Plain(bar:GetWidth()), Plain(bar:GetHeight())
-	if not (thickness and thickness > 0 and barLength) then return end
-	local rel, x, secret = TopLeftPoint(texture)
-	local width = Plain(texture:GetWidth())
-	if secret or (rel and not width) or (not rel and fills[texture] and not width) then
-		-- Sizes EditTime can't read: better no overlay than one lying across the bar the wrong way.
-		fills[texture] = nil
-		texture:Hide()
-		return
-	end
-	if rel then
-		fills[texture] = { rel = rel, offset = x / thickness, size = width / thickness }
-	elseif fills[texture] and width ~= thickness then
-		-- Only the width changed since the last time (the spell cost bar keeps its anchors).
-		fills[texture].size = width / thickness
-	end
-	local fill = fills[texture]
-	if not fill then return end
-	texture:ClearAllPoints()
-	texture:SetPoint("BOTTOMLEFT", fill.rel, "TOPLEFT", 0, fill.offset * barLength)
-	texture:SetWidth(thickness)
-	texture:SetHeight(max(fill.size * barLength, 0.001))
-end
-
--- Back to Blizzard's horizontal anchors, with the same shares of the bar's width.
-local function LayFill(texture, bar)
-	local fill = texture and fills[texture]
-	if not fill then return end
-	fills[texture] = nil
-	local width = Plain(bar:GetWidth()) or 0
-	texture:ClearAllPoints()
-	texture:SetPoint("TOPLEFT", fill.rel, "TOPRIGHT", fill.offset * width, 0)
-	texture:SetPoint("BOTTOMLEFT", fill.rel, "BOTTOMRIGHT", fill.offset * width, 0)
-	texture:SetWidth(max(fill.size * width, 0.001))
-end
-
 local function HealthFills(frame)
 	local bar = frame.HealthBarsContainer and frame.HealthBarsContainer.healthBar
 	if not bar then return nil end
@@ -373,12 +317,94 @@ local function HealthEdges(bar)
 	return { bar.myHealAbsorbLeftShadow, bar.myHealAbsorbRightShadow, bar.overAbsorbGlow, bar.overHealAbsorbGlow }
 end
 
+-- Heal prediction and absorbs: Blizzard sizes these textures from incoming heal and absorb values that are secret
+-- in this client, so they can't be turned. While vertical they're faded, and two vertical status bars of EditTime's
+-- own stand on top of the health fill instead, as tall as the bar and clipped to it: incoming heals over absorbs.
+-- They're fed the same API values Blizzard uses, straight into the bars, so EditTime never reads them. Absorbs start
+-- at the top of the health fill rather than after the incoming heals (that would take adding secret values), so
+-- with both showing the absorb band is shortened by the heals; with either alone it matches Blizzard's.
+local HEAL_COLOR = { 0, 0.659, 0.608 } -- PersonalResourceDisplay's HEAL_PREDICTION_COLOR
+local predictions = setmetatable({}, { __mode = "k" }) -- [health bar] = { clip, heals, absorb }
+
+local function PredictionBar(parent, texture, level)
+	local bar = CreateFrame("StatusBar", nil, parent)
+	bar:SetOrientation(VERTICAL)
+	bar:SetStatusBarTexture(texture)
+	bar:SetMinMaxValues(0, 1)
+	bar:SetValue(0)
+	bar:SetFrameLevel(parent:GetFrameLevel() + level)
+	return bar
+end
+
+local function Predictions(health)
+	local set = predictions[health]
+	if set then return set end
+	local status = health:GetStatusBarTexture()
+	if not status then return nil end
+	local clip = CreateFrame("Frame", nil, health)
+	clip:SetAllPoints(health)
+	clip:SetClipsChildren(true)
+	set = {
+		clip = clip,
+		absorb = PredictionBar(clip, "Interface/RaidFrame/Shield-Fill", 1),
+		heals = PredictionBar(clip, "Interface/TargetingFrame/UI-TargetingFrame-BarFill", 2),
+	}
+	set.heals:SetStatusBarColor(HEAL_COLOR[1], HEAL_COLOR[2], HEAL_COLOR[3])
+	local overlay = set.absorb:CreateTexture(nil, "ARTWORK", nil, 1)
+	overlay:SetTexture("Interface/RaidFrame/Shield-Overlay", "REPEAT", "REPEAT")
+	overlay:SetHorizTile(true)
+	overlay:SetVertTile(true)
+	overlay:SetAllPoints(set.absorb:GetStatusBarTexture())
+	for _, bar in ipairs({ set.heals, set.absorb }) do
+		bar:SetPoint("BOTTOMLEFT", status, "TOPLEFT")
+		bar:SetPoint("BOTTOMRIGHT", status, "TOPRIGHT")
+	end
+	predictions[health] = set
+	return set
+end
+
+-- value is an API call's result, passed on unread; nil (no heals) or a failure shows nothing.
+local function Feed(bar, maxValue, value)
+	if not (pcall(bar.SetMinMaxValues, bar, 0, maxValue) and pcall(bar.SetValue, bar, value)) then
+		bar:SetMinMaxValues(0, 1)
+		bar:SetValue(0)
+	end
+end
+
+local function UpdatePredictions(frame)
+	local health = frame.HealthBarsContainer and frame.HealthBarsContainer.healthBar
+	local set = health and Predictions(health)
+	if not set then return end
+	local length = Plain(health:GetHeight())
+	if length then
+		set.heals:SetHeight(length)
+		set.absorb:SetHeight(length)
+	end
+	local maxHealth = UnitHealthMax("player")
+	Feed(set.heals, maxHealth, UnitGetIncomingHeals("player"))
+	Feed(set.absorb, maxHealth, UnitGetTotalAbsorbs("player"))
+end
+
 local function StandHealthFills(frame)
 	local bar, list = HealthFills(frame)
 	if not bar then return end
-	for _, texture in ipairs(list) do StandFill(texture, bar) end
+	for _, texture in ipairs(list) do texture:SetAlpha(0) end
+	if bar.totalAbsorbOverlay then bar.totalAbsorbOverlay:SetAlpha(0) end
 	-- The edge shadows and overflow glows are drawn for the right end of a horizontal bar.
 	for _, texture in ipairs(HealthEdges(bar)) do texture:Hide() end
+	local set = Predictions(bar)
+	if set then set.clip:Show() end
+	UpdatePredictions(frame)
+end
+
+-- Back to Blizzard's own heal prediction.
+local function LayHealthFills(frame)
+	local bar, list = HealthFills(frame)
+	if not bar then return end
+	for _, texture in ipairs(list) do texture:SetAlpha(1) end
+	if bar.totalAbsorbOverlay then bar.totalAbsorbOverlay:SetAlpha(1) end
+	local set = predictions[bar]
+	if set then set.clip:Hide() end
 end
 
 -- Layout ------------------------------------------------------------------------------------------------------------
@@ -442,7 +468,6 @@ local function HookFeedback(frame)
 end
 
 local function LayOutVertical(frame)
-	busy = true
 	local container, power, alt, class = frame.HealthBarsContainer, frame.PowerBar, frame.AlternatePowerBar,
 		frame.ClassFrameContainer
 	local padding = Padding(frame)
@@ -489,13 +514,11 @@ local function LayOutVertical(frame)
 	UpdateCost(frame)
 	Fade(frame, true)
 	applied[frame] = true
-	busy = false
 end
 
 -- Blizzard's horizontal layout, reproduced (UpdateBarWidth, SetHealthBarHeight, SetPowerBarHeight,
 -- UpdatePowerBarAnchor, UpdateAdditionalBarAnchors, UpdateFrameHeight) so none of its Lua is called.
 local function LayOutHorizontal(frame)
-	busy = true
 	applied[frame] = nil
 	for _, bar in ipairs(Bars(frame)) do StandBar(bar, false) end
 	Fade(frame, false)
@@ -569,20 +592,22 @@ local function LayOutHorizontal(frame)
 	end
 	frame:SetHeight(max(total, 15))
 
-	local bar, list = HealthFills(frame)
-	if bar then
-		for _, texture in ipairs(list) do LayFill(texture, bar) end
-	end
+	LayHealthFills(frame)
 	UpdateCost(frame)
-	busy = false
+end
+
+-- Runs a layout so a failure is reported without stopping later layouts. EditTime's layouts only call widget
+-- methods, never the Blizzard methods hooked below, so they can't run into each other.
+local function Safely(layout, frame)
+	local ok, err = pcall(layout, frame)
+	if not ok then geterrorhandler()(err) end
 end
 
 local function Apply(frame)
-	if busy then return end
 	if vertical[frame] then
-		LayOutVertical(frame)
+		Safely(LayOutVertical, frame)
 	elseif applied[frame] then
-		LayOutHorizontal(frame)
+		Safely(LayOutHorizontal, frame)
 		-- Width Match puts its own width back right after (Features/SizeMatch.lua runs after this file).
 	end
 end
@@ -591,11 +616,12 @@ local function Hook(frame)
 	if hooked[frame] then return end
 	hooked[frame] = true
 	local function Relayout()
-		if vertical[frame] and not busy then LayOutVertical(frame) end
+		if vertical[frame] then Safely(LayOutVertical, frame) end
 	end
-	-- Every Blizzard path that sizes or anchors the bars ends in one of these.
+	-- Every Blizzard path that sizes or anchors the bars ends in one of these, and every Edit Mode setting change
+	-- (Health Bar Height, Power Bar Height, Bar Padding, Bar Width, the Hide options) in UpdateSystemSetting.
 	for _, method in ipairs({ "UpdateFrameHeight", "UpdateBarWidth", "UpdatePowerBarAnchor", "SetHealthBarHeight",
-		"SetPowerBarHeight" }) do
+		"SetPowerBarHeight", "SetBarPadding", "UpdateSystemSetting" }) do
 		if type(frame[method]) == "function" then hooksecurefunc(frame, method, Relayout) end
 	end
 	if type(frame.UpdateHealthPrediction) == "function" then
@@ -623,7 +649,7 @@ end
 -- The display's height while vertical; nil goes back to Blizzard's Bar Width.
 function PRDVertical.SetLength(frame, size)
 	length[frame] = size
-	if vertical[frame] then LayOutVertical(frame) end
+	if vertical[frame] then Safely(LayOutVertical, frame) end
 end
 
 -- Refreshing ---------------------------------------------------------------------------------------------------------

@@ -13,6 +13,10 @@ a panel attached to Blizzard's own settings window, styled to match. Every setti
   frame changes size.
 - **Cast Bar spell icon.** Show the spell icon beside the Cast Bar after unlocking it from the Player Frame,
   just like Blizzard does while it's locked.
+- **Vertical Personal Resource Display.** Stand the health and power bars up side by side and match their height
+  to another frame, like your raid style party frames.
+- **Cooldown Manager.** Hide the cooldown swipe on Essential Cooldowns, Utility Cooldowns and Tracked Buffs, and
+  keep their icons centered without the gaps hidden or empty icons leave behind.
 - **Visibility.** Always, In Combat, Out of Combat or Hidden for the minimap, quest tracker, experience and
   reputation bars, bags and micro menu.
 - **Raid frame growth.** Grow your raid frames from the center, or in any direction, so a centered healing

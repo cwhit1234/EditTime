@@ -1,5 +1,20 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- Orientation for the Personal Resource Display: Vertical stands the bars up side by side, and
+  Match Height can then size them to another frame, such as raid style party frames.
+- Hide Cooldown Swipe for Essential Cooldowns, Utility Cooldowns and Tracked Buffs: no dark sweep
+  across the icons while a spell is on cooldown or a buff runs down.
+- Center Icons for Essential Cooldowns, Utility Cooldowns and Tracked Buffs: the icons that are
+  showing stay centered, horizontal or vertical, without the empty gaps left by hidden or empty icons.
+
+### Fixed
+- Match Width and Match Height to the Party or Raid Frames no longer collapse when you're not in a
+  group. The match always uses the largest those frames can be, a full party or a full 40 player
+  raid laid out with your Edit Mode settings.
+
 ## [1.0.7] - 2026-12-06
 
 ### Added

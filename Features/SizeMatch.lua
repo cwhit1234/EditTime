@@ -27,6 +27,147 @@ local function GetSize(frame, dimension)
 	return frame:GetHeight()
 end
 
+-- Party and Raid Frames ---------------------------------------------------------------------------------------------
+-- Blizzard sizes the Party and Raid Frames to the members that are showing, so outside a group they collapse to
+-- nothing. A match to them always uses the largest they can be instead, a full party or a full 40 player raid,
+-- worked out from Edit Mode's settings the way Blizzard lays them out: PartyFrameMixin (a VerticalLayoutFrame of
+-- four member frames), CompactRaidGroup_UpdateLayout for raid style groups, and the raid container's flow layout
+-- (EditModeManagerFrameMixin:UpdateRaidContainerFlow, FlowContainer_DoLayout). Only sizes, settings and Blizzard's
+-- layout fields are read; nothing is changed.
+
+local MEMBERS_PER_GROUP = MEMBERS_PER_RAID_GROUP or 5
+local MAX_PARTY = MAX_PARTY_MEMBERS or 4
+local MAX_RAID = MAX_RAID_MEMBERS or 40
+local GROUP_TITLE_HEIGHT = 14 -- CompactRaidGroupTemplate's title, used when no group frame exists yet
+
+local ceil, max = math.ceil, math.max
+
+local function Num(value)
+	if issecretvalue and issecretvalue(value) then return 0 end
+	return type(value) == "number" and value or 0
+end
+
+-- A child's size in the group frame's coordinates.
+local function SizeIn(owner, child, dimension)
+	local own, scale = owner:GetEffectiveScale(), child:GetEffectiveScale()
+	if not (own and own > 0 and scale) then return 0 end
+	return GetSize(child, dimension) * scale / own
+end
+
+local function UnitSetting(frame, name)
+	local setting = Enum.EditModeUnitFrameSetting and Enum.EditModeUnitFrameSetting[name]
+	if setting == nil or not frame:HasSetting(setting) then return nil end
+	local value = frame:GetSettingValue(setting)
+	if issecretvalue and issecretvalue(value) then return nil end
+	return value
+end
+
+-- One raid style group of five (CompactRaidGroup_UpdateLayout): { width, height }.
+local function GroupSize(memberWidth, memberHeight, title, horizontal, bordered)
+	if horizontal then
+		return memberWidth * MEMBERS_PER_GROUP + (bordered and 4 or 0), title + memberHeight
+	end
+	return memberWidth + (bordered and 8 or 0), title + memberHeight * MEMBERS_PER_GROUP + (bordered and 2 or 0)
+end
+
+-- A raid style member frame's size from its Edit Mode settings (DefaultCompactUnitFrameSetup). The member frames
+-- themselves aren't sized until a group forms, so they can't be measured while you're on your own.
+local function MemberSize(frame)
+	return max(Num(UnitSetting(frame, "FrameWidth")), 72), max(Num(UnitSetting(frame, "FrameHeight")), 36)
+end
+
+local function SettingOn(frame, name)
+	local value = UnitSetting(frame, name)
+	return value == true or value == 1
+end
+
+local function RaidStylePartySize(party, dimension)
+	local group = _G.CompactPartyFrame
+	local title = group and group.title and group.title:GetHeight() or GROUP_TITLE_HEIGHT
+	local memberWidth, memberHeight = MemberSize(party)
+	local width, height = GroupSize(memberWidth, memberHeight, title, SettingOn(party, "UseHorizontalGroups"),
+		SettingOn(party, "DisplayBorder"))
+	if dimension == "width" then
+		return width + Num(party.leftPadding) + Num(party.rightPadding)
+	end
+	return height + Num(party.topPadding) + Num(party.bottomPadding)
+end
+
+local PARTY_MEMBER_WIDTH, PARTY_MEMBER_HEIGHT = 120, 53 -- PartyMemberFrameTemplate
+
+local function BlizzardStylePartySize(party, dimension)
+	local width, height, count = PARTY_MEMBER_WIDTH, 0, 0
+	local pool = party.PartyMemberFramePool
+	if type(pool) == "table" and type(pool.EnumerateActive) == "function" then
+		for member in pool:EnumerateActive() do
+			count = count + 1
+			width = max(width, SizeIn(party, member, "width"))
+			height = height + max(SizeIn(party, member, "height"), PARTY_MEMBER_HEIGHT)
+		end
+	end
+	if count == 0 then
+		count, height = MAX_PARTY, PARTY_MEMBER_HEIGHT * MAX_PARTY
+	end
+	if dimension == "width" then
+		return width + Num(party.leftPadding) + Num(party.rightPadding)
+	end
+	count = math.min(count, MAX_PARTY)
+	return height + Num(party.spacing) * (count - 1) + Num(party.topPadding) + Num(party.bottomPadding)
+end
+
+local function RaidSize(raid, dimension)
+	local memberWidth, memberHeight = MemberSize(raid)
+	local hSpacing, vSpacing = Num(raid.flowHorizontalSpacing), Num(raid.flowVerticalSpacing)
+	local displayType = UnitSetting(raid, "RaidGroupDisplayType")
+	local types = Enum.RaidGroupDisplayType or {}
+	local width, height
+
+	if displayType == types.SeparateGroupsVertical or displayType == types.SeparateGroupsHorizontal then
+		-- Every group gets a line of its own: side by side when vertical, stacked when horizontal.
+		local horizontal = displayType == types.SeparateGroupsHorizontal
+		local sample = _G.CompactRaidGroup1
+		local title = sample and sample.title and sample.title:GetHeight() or GROUP_TITLE_HEIGHT
+		local groups = ceil(MAX_RAID / MEMBERS_PER_GROUP)
+		local groupWidth, groupHeight = GroupSize(memberWidth, memberHeight, title, horizontal,
+			SettingOn(raid, "DisplayBorder"))
+		if horizontal then
+			width, height = groupWidth, groupHeight * groups + vSpacing * (groups - 1)
+		else
+			width, height = groupWidth * groups + hSpacing * (groups - 1), groupHeight
+		end
+	else
+		-- Combined groups flow up to Row Size frames per line.
+		local perLine = Num(UnitSetting(raid, "RowSize"))
+		perLine = perLine >= 1 and math.min(perLine, MAX_RAID) or MAX_RAID
+		local lines = ceil(MAX_RAID / perLine)
+		local along, across = perLine, lines
+		if displayType == types.CombineGroupsVertical then
+			width = memberWidth * across + hSpacing * (across - 1)
+			height = memberHeight * along + vSpacing * (along - 1)
+		else
+			width = memberWidth * along + hSpacing * (along - 1)
+			height = memberHeight * across + vSpacing * (across - 1)
+		end
+	end
+	return dimension == "width" and width or height
+end
+
+-- The size to match: the largest the Party or Raid Frames can be, otherwise the frame's own.
+local function MatchSize(target, dimension)
+	local size
+	if Systems.IsRaidFrames(target) then
+		size = RaidSize(target, dimension)
+	elseif Systems.IsPartyFrames(target) then
+		if Systems.UsesRaidStylePartyFrames(target) then
+			size = RaidStylePartySize(target, dimension)
+		else
+			size = BlizzardStylePartySize(target, dimension)
+		end
+	end
+	if size and size > 0 then return size end
+	return GetSize(target, dimension)
+end
+
 -- Rules ---------------------------------------------------------------------------------------------------------------
 
 function SizeMatch.GetTarget(sourceKey, dimension)
@@ -137,7 +278,7 @@ end
 
 -- The target's size in the source frame's coordinate space, or nil if the target has no size yet.
 local function TargetSizeFor(source, target, dimension)
-	local size = GetSize(target, dimension)
+	local size = MatchSize(target, dimension)
 	local targetScale, sourceScale = target:GetEffectiveScale(), source:GetEffectiveScale()
 	if not (size and size > 0 and sourceScale and sourceScale > 0) then
 		return nil
@@ -175,7 +316,7 @@ end
 local function ApplyScale(frame, adapter, dimension, target)
 	if target then
 		local ownSize = GetSize(frame, dimension)
-		local targetSize = GetSize(target, dimension)
+		local targetSize = MatchSize(target, dimension)
 		local parent = frame:GetParent()
 		local parentScale = parent and parent:GetEffectiveScale() or 1
 		if not (ownSize and ownSize > 0 and targetSize and targetSize > 0 and parentScale > 0) then
@@ -201,10 +342,11 @@ local function Refresh()
 			HookSource(frame, adapter)
 
 			local sourceKey = Systems.KeyFor(frame)
-			local blocked = adapter.blockedReason(frame) ~= nil
+			local blocked = {}
 			local targets = {}
 			for _, dimension in ipairs(DIMENSIONS) do
-				local targetKey = not blocked and SizeMatch.GetTarget(sourceKey, dimension)
+				blocked[dimension] = Systems.SizeBlockedReason(frame, adapter, dimension) ~= nil
+				local targetKey = not blocked[dimension] and SizeMatch.GetTarget(sourceKey, dimension)
 				local target = targetKey and Systems.FrameFor(targetKey)
 				if target and target ~= frame then
 					HookTarget(target)
@@ -220,7 +362,7 @@ local function Refresh()
 				end
 			else
 				for _, dimension in ipairs(DIMENSIONS) do
-					local custom = not blocked and adapter[dimension] and adapter[dimension].custom
+					local custom = not blocked[dimension] and adapter[dimension] and adapter[dimension].custom
 						and Layouts.Get(sourceKey, CUSTOM_FIELD[dimension])
 					ApplyStretch(frame, adapter, dimension, targets[dimension], type(custom) == "number" and custom or nil)
 				end
@@ -246,7 +388,7 @@ for order, dimension in ipairs(DIMENSIONS) do
 			return ns.L[LABELS[dimension]]
 		end,
 		disabledReason = function(system)
-			return Systems.GetSizeAdapter(system).blockedReason(system)
+			return Systems.SizeBlockedReason(system, Systems.GetSizeAdapter(system), dimension)
 		end,
 		get = function(system)
 			return SizeMatch.GetTarget(Systems.KeyFor(system), dimension) or false
@@ -292,7 +434,7 @@ for order, dimension in ipairs(DIMENSIONS) do
 				return ns.L[CUSTOM_LABELS[dimension]]
 			end,
 			disabledReason = function(system)
-				local reason = Systems.GetSizeAdapter(system).blockedReason(system)
+				local reason = Systems.SizeBlockedReason(system, Systems.GetSizeAdapter(system), dimension)
 				if reason then return reason end
 				if SizeMatch.GetTarget(Systems.KeyFor(system), dimension) then
 					return ns.L.BAR_WIDTH_MATCHED_TOOLTIP

@@ -10,12 +10,14 @@ Settings are saved per Edit Mode layout, so each layout keeps its own setup.
 
 Size a frame to the width or height of any other Edit Mode frame. For example, you can make an unlocked cast bar
 exactly as wide as your Essential Cooldowns, or make a vertical micro menu as tall as the minimap. The match keeps
-up as the other frame changes size, and anything that changes during combat is applied when combat ends.
+up as the other frame changes size, and anything that changes during combat is applied when combat ends. Matching the
+Party or Raid Frames always uses the largest they can be, a full party or a full 40 player raid laid out with your
+Edit Mode settings, so the match holds steady in and out of groups.
 
 | Frame                     | Width | Height | Notes                                                   |
 |---------------------------|:-----:|:------:|---------------------------------------------------------|
 | Cast Bar                  | Yes   |        | Unlock it from the Player Frame and move it first       |
-| Personal Resource Display | Yes   |        | Health, power and class resource bars all stretch       |
+| Personal Resource Display | Yes   | Yes    | Width while horizontal, height while vertical           |
 | Experience and Status bars| Yes   |        | Move the bar away from its default position first       |
 | Swing Timer bars          | Yes   | Yes    | Move the bar away from its default position first       |
 | Damage Meter              | Yes   | Yes    | Replaces its own width and height settings while matched|
@@ -34,6 +36,26 @@ already shows the icon, so the option is greyed out.
 Bags and the Micro Menu scale evenly so the buttons keep their shape. Since a single scale can only fit one
 target, choosing a width match clears the height match and vice versa. Any Edit Mode frame can be the one you
 match to, including Cooldown Viewer groups, action bars and unit frames.
+
+### Personal Resource Display
+
+**Orientation** (Personal Resource Display) can be Horizontal or Vertical. Vertical stands the bars up side by side,
+health on the left, then power and the alternate power bar, each filling from the bottom, with your class resource
+centered underneath. Blizzard's settings keep working on their side: Health Bar Height and Power Bar Height set how
+thick each bar is, Bar Padding the gap between them, and Bar Width how tall they are. Match Height sets the height
+instead, so the display can stand next to raid style party frames at exactly their height. Heal prediction, absorbs
+and the cost of the spell you're casting turn with the bars.
+
+### Cooldown Manager
+
+**Hide Cooldown Swipe** (Essential Cooldowns, Utility Cooldowns and Tracked Buffs) removes the dark sweep across the
+icons while a spell is on cooldown or a buff runs down. The countdown still shows.
+
+**Center Icons** (Essential Cooldowns, Utility Cooldowns and Tracked Buffs) keeps the icons that are showing centered in the
+element at all times, whether it is horizontal or vertical. Blizzard only arranges the icons when the whole element
+refreshes, so an icon that hides or has nothing to show keeps its slot and leaves a gap. Tracked Buffs even keeps a
+slot on purpose for every buff that isn't active. With Center Icons those
+gaps close straight away, and a short last row or column sits in the middle too.
 
 ### Visibility
 

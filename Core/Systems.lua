@@ -147,6 +147,9 @@ local castBar = {
 local PRD_PARTS = { "HealthBarsContainer", "PowerBar", "AlternatePowerBar", "ClassFrameContainer" }
 
 local function SetPRDWidth(frame, width)
+	-- While vertical, Features/PRDVertical.lua owns the display's geometry and Match Width doesn't apply.
+	local prdVertical = ns.PRDVertical
+	if prdVertical and prdVertical.IsVertical(frame) then return end
 	frame:SetWidth(width)
 	for _, key in ipairs(PRD_PARTS) do
 		local part = frame[key]
@@ -159,6 +162,25 @@ end
 local personalResourceDisplay = {
 	mode = "stretch",
 	blockedReason = BlockedIfManagedInDefaultPosition,
+	-- Width while horizontal, height (the length of the standing bars) while vertical.
+	dimensionBlockedReason = function(frame, dimension)
+		local prdVertical = ns.PRDVertical
+		local isVertical = prdVertical and prdVertical.IsVertical(frame)
+		if dimension == "height" and not isVertical then
+			return ns.L.MATCH_HEIGHT_VERTICAL_TOOLTIP
+		elseif dimension == "width" and isVertical then
+			return ns.L.MATCH_WIDTH_HORIZONTAL_TOOLTIP
+		end
+		return nil
+	end,
+	height = {
+		apply = function(frame, size)
+			if ns.PRDVertical then ns.PRDVertical.SetLength(frame, size) end
+		end,
+		restore = function(frame)
+			if ns.PRDVertical then ns.PRDVertical.SetLength(frame, nil) end
+		end,
+	},
 	width = {
 		apply = SetPRDWidth,
 		restore = function(frame)
@@ -304,6 +326,15 @@ function Systems.GetSizeAdapter(frame)
 end
 
 -- dimension: "width" or "height"
+-- Why matching a dimension can't be used right now, or nil.
+function Systems.SizeBlockedReason(frame, adapter, dimension)
+	local reason = adapter.blockedReason(frame)
+	if reason == nil and adapter.dimensionBlockedReason then
+		reason = adapter.dimensionBlockedReason(frame, dimension)
+	end
+	return reason
+end
+
 function Systems.SupportsDimension(adapter, dimension)
 	if not adapter then return false end
 	return adapter.mode == "scale" or adapter[dimension] ~= nil

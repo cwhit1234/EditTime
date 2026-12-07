@@ -23,6 +23,7 @@ UI\Rows.lua
 UI\Movers.lua
 
 # Features
+Features\PRDVertical.lua
 Features\SizeMatch.lua
 Features\CastBarIcon.lua
 Features\Visibility.lua
@@ -37,6 +38,7 @@ Features\ToTDebuffs.lua
 Features\ExtraMovers.lua
 Features\TotemBars.lua
 Features\SwingTimers.lua
+Features\CooldownViewer.lua
 Features\AuraFlash.lua
 Features\StanceBar.lua
 Features\ChatBronze.lua

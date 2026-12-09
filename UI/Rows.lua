@@ -8,7 +8,8 @@
 --   disabledReason(context)  optional; nil if usable, else the tooltip explaining why not
 --   get(context)         current value
 --   set(context, value)  store a new value
---   choices(context)     dropdown only: list of { value = v, text = "..." }
+--   choices(context)     dropdown only: list of { value = v, text = "..." }, plus { title = "..." } for a header and
+--                        { divider = true } for a separator line
 --   range(context)       slider only: min, max, step
 --   minText, maxText     slider only, optional: captions under the ends (like Blizzard's Narrow / Wide)
 --   formatValue(value)   slider only, optional: text shown right of the slider (like Blizzard's "100%")
@@ -79,7 +80,13 @@ local function SetupDropdownRow(row, option, context)
 
 	row.Dropdown:SetupMenu(function(_, root)
 		for _, choice in ipairs(option.choices(context)) do
-			root:CreateRadio(choice.text, IsSelected, SetSelected, choice.value)
+			if choice.divider then
+				root:CreateDivider()
+			elseif choice.title then
+				root:CreateTitle(choice.title)
+			else
+				root:CreateRadio(choice.text, IsSelected, SetSelected, choice.value)
+			end
 		end
 	end)
 end

@@ -6,6 +6,15 @@ Settings are saved per Edit Mode layout, so each layout keeps its own setup.
 
 ## Features
 
+### Automatic Layouts
+
+Pick an Edit Mode layout for the open world, dungeons, raids and battlegrounds, and EditTime switches to it as you
+enter each one, so you never have to change layouts by hand. The settings sit in a panel attached to the main Edit
+Mode window and are saved per character. Choose Don't Change to leave a type of content alone.
+
+A layout is only switched when you go somewhere new, so a layout you pick yourself stays until you leave. Switches
+wait until combat ends, and while Edit Mode is open they wait until you close it.
+
 ### Match Width and Match Height
 
 Size a frame to the width or height of any other Edit Mode frame. For example, you can make an unlocked cast bar

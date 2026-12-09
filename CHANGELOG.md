@@ -1,6 +1,11 @@
 # Changelog
 
-## [1.0.9] - 2026-12-07
+## [1.0.9] - 2026-12-09
+
+### Added
+- Automatic Layouts: pick an Edit Mode layout for the open world, dungeons, raids and battlegrounds, and
+  EditTime switches to it when you get there. The settings sit in a panel attached to the main Edit Mode
+  window and are saved per character.
 
 ### Fixed
 - The vertical Personal Resource Display shows incoming heals and absorbs on its health bar.

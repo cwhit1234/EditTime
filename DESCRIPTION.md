@@ -7,6 +7,8 @@ a panel attached to Blizzard's own settings window, styled to match. Every setti
 
 ## Features
 
+- **Automatic Layouts.** Pick an Edit Mode layout for the open world, dungeons, raids and battlegrounds, and
+  EditTime switches to it when you get there. Set it up from the main Edit Mode window.
 - **Match Width and Match Height.** Make your cast bar exactly as wide as your Essential Cooldowns, or your
   vertical micro menu as tall as the minimap. Works with the cast bar, Personal Resource Display, experience and
   reputation bars, swing timer bars, damage meter, chat frame, bags and micro menu, and keeps up as the other

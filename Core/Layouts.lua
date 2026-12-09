@@ -14,6 +14,7 @@ local Layouts = {}
 ns.Layouts = Layouts
 
 local hooksecurefunc, next, type = hooksecurefunc, next, type
+local EMPTY = {}
 
 local PRESET = Enum.EditModeLayoutType and Enum.EditModeLayoutType.Preset or 0
 local ACCOUNT = Enum.EditModeLayoutType and Enum.EditModeLayoutType.Account or 1
@@ -58,6 +59,44 @@ function Layouts.GetActiveKey()
 	return KeyForLayoutInfo(info, presetIndex)
 end
 
+-- The storage key of the layout at `index` in Blizzard's layout list (presets first, then saved layouts), or nil.
+function Layouts.KeyForIndex(index)
+	local manager = EditModeManagerFrame
+	local layouts = manager and manager.IsInitialized and manager:IsInitialized() and manager:GetLayouts()
+	local info = layouts and layouts[index]
+	return info and KeyForLayoutInfo(info, index) or nil
+end
+
+-- The index in Blizzard's layout list of the layout stored under `key`, and its layoutInfo; nil if it's gone.
+function Layouts.IndexForKey(key)
+	local manager = EditModeManagerFrame
+	if not (key and manager and manager.IsInitialized and manager:IsInitialized()) then return nil end
+	for index, info in ipairs(manager:GetLayouts() or EMPTY) do
+		if KeyForLayoutInfo(info, index) == key then
+			return index, info
+		end
+	end
+	return nil
+end
+
+-- "Name-Realm" of the player, for settings kept per character.
+function Layouts.GetCharacterID()
+	return GetCharPrefix():sub(6, -2)
+end
+
+-- Listeners told when a layout's key changes: fn(oldKey, newKey), newKey nil when the layout was deleted.
+local keyListeners = {}
+function Layouts.OnKeyChanged(fn)
+	keyListeners[#keyListeners + 1] = fn
+end
+
+local function NotifyKeyChanged(oldKey, newKey)
+	for _, fn in ipairs(keyListeners) do
+		local ok, err = pcall(fn, oldKey, newKey)
+		if not ok then geterrorhandler()(err) end
+	end
+end
+
 local function GetLayoutTable(create)
 	local key = Layouts.GetActiveKey()
 	if not key then return nil end
@@ -99,7 +138,6 @@ function Layouts.Set(systemKey, field, value)
 end
 
 -- Every system entry of the active layout: iterate with pairs(Layouts.GetAll()).
-local EMPTY = {}
 function Layouts.GetAll()
 	return GetLayoutTable(false) or EMPTY
 end
@@ -122,11 +160,13 @@ local function OnRenamed(_, layoutIndex, layoutName)
 	if not (info and info.layoutName == layoutName) then return end -- rename was rejected
 
 	local newKey = KeyForLayoutInfo(info)
+	if not newKey or newKey == oldKey then return end
 	local all = ns.db.layouts
-	if newKey and newKey ~= oldKey and all[oldKey] then
+	if all[oldKey] then
 		all[newKey] = all[oldKey]
 		all[oldKey] = nil
 	end
+	NotifyKeyChanged(oldKey, newKey)
 end
 
 local function OnShowDelete(_, _, layoutInfo)
@@ -138,6 +178,7 @@ local function OnDeleted()
 	pendingDeleteKey = nil
 	if key then
 		ns.db.layouts[key] = nil
+		NotifyKeyChanged(key, nil)
 	end
 end
 

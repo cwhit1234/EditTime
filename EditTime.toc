@@ -45,6 +45,7 @@ Features\StanceBar.lua
 Features\ChatBronze.lua
 Features\Minimap.lua
 Features\TextOptions.lua
+Features\AutoLayout.lua
 
 # Edit Mode settings panel (loads last so every feature's options are registered)
 UI\SettingsPanel.lua

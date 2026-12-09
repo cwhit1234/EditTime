@@ -101,3 +101,11 @@ L.XP_PERCENT = "XP: %s%%"
 L.XP_BOTH = "XP: %s/%s (%s%%)"
 L.REP_PERCENT = "%s %s%%"
 L.REP_BOTH = "%s %d / %d (%s%%)"
+
+L.AUTO_LAYOUTS = "Automatic Layouts"
+L.AUTO_LAYOUT_DONT_CHANGE = "Don't Change"
+L.AUTO_LAYOUT_OPEN_WORLD = "Open World"
+-- Fallbacks; Blizzard's DUNGEONS, RAIDS and BATTLEGROUNDS are used when present.
+L.AUTO_LAYOUT_DUNGEONS = "Dungeons"
+L.AUTO_LAYOUT_RAIDS = "Raids"
+L.AUTO_LAYOUT_BATTLEGROUNDS = "Battlegrounds"

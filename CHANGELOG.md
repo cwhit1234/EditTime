@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.0.10] - 2026-12-13
+
+### Added
+- Shown Frames Per Layout: Edit Mode's checkboxes for showing frames while editing (Party Frames, Raid
+  Frames, Boss Frames and the rest) are remembered for each layout instead of shared by all of them.
+
+### Fixed
+- Automatic Layouts uses the raid layout in a dungeon entered with a raid group, such as Blackrock Spire
+  for Upper Blackrock Spire, instead of the dungeon layout.
+
 ## [1.0.9] - 2026-12-09
 
 ### Added

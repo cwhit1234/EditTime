@@ -10,10 +10,27 @@ Settings are saved per Edit Mode layout, so each layout keeps its own setup.
 
 Pick an Edit Mode layout for the open world, dungeons, raids and battlegrounds, and EditTime switches to it as you
 enter each one, so you never have to change layouts by hand. The settings sit in a panel attached to the main Edit
-Mode window and are saved per character. Choose Don't Change to leave a type of content alone.
+Mode window and are saved per character. Choose Don't Change to leave a type of content alone. A dungeon you
+enter with a raid group, such as Blackrock Spire for Upper Blackrock Spire, uses your raid layout, and so does a
+dungeon group that converts to a raid inside.
 
 A layout is only switched when you go somewhere new, so a layout you pick yourself stays until you leave. Switches
 wait until combat ends, and while Edit Mode is open they wait until you close it.
+
+### Shown Frames Per Layout
+
+Blizzard's Edit Mode checkboxes that show frames while you edit, such as Party Frames, Raid Frames, Boss Frames
+and Cast Bar, apply to every layout at once. EditTime remembers them for each layout instead, so a party layout
+can show the party frames and a raid layout the raid frames, and switching layouts (by hand, with your spec or
+with Automatic Layouts) brings each layout's checkboxes back. A layout starts with whatever was ticked the first
+time you use it with EditTime, and keeps your changes from then on. The grid, snapping and advanced options
+settings stay shared, as before.
+
+If you switch layouts while Edit Mode is open, the checkboxes change right away, but Blizzard only shows or
+hides the frames when Edit Mode opens. So when the frames on screen no longer match the checkboxes, a **Show
+This Layout's Frames** button appears above the Edit Mode window. Click it and Edit Mode closes and reopens in
+one go, with the right frames. It's a secure button, so the game itself does the closing and reopening, the
+same as if you did it by hand. Blizzard still asks first if you have unsaved changes.
 
 ### Match Width and Match Height
 

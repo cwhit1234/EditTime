@@ -48,10 +48,13 @@ local function Settings()
 	return settings
 end
 
--- The content the player is in, or nil for content without a setting (e.g. arenas or scenarios).
+-- The content the player is in, or nil for content without a setting (e.g. arenas or scenarios). A dungeon run
+-- with a raid group counts as a raid: some instances, like Blackrock Spire (Lower and Upper), are dungeons by
+-- instance type but are run as raids.
 local function CurrentContent()
 	local inInstance, instanceType = IsInInstance()
 	if not inInstance then return "none" end
+	if instanceType == "party" and IsInRaid() then return "raid" end
 	return KNOWN[instanceType] and instanceType or nil
 end
 
@@ -230,6 +233,7 @@ ns.OnReady(function()
 
 	local events = CreateFrame("Frame")
 	events:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+	events:RegisterEvent("GROUP_ROSTER_UPDATE") -- a party converted to a raid inside a dungeon
 	events:SetScript("OnEvent", Evaluate)
 end)
 

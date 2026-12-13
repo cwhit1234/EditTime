@@ -109,3 +109,6 @@ L.AUTO_LAYOUT_OPEN_WORLD = "Open World"
 L.AUTO_LAYOUT_DUNGEONS = "Dungeons"
 L.AUTO_LAYOUT_RAIDS = "Raids"
 L.AUTO_LAYOUT_BATTLEGROUNDS = "Battlegrounds"
+
+L.SHOWN_FRAMES_UPDATE = "Show This Layout's Frames"
+L.SHOWN_FRAMES_UPDATE_TOOLTIP = "Closes and reopens Edit Mode so the frames shown match this layout's checkboxes."

@@ -25,7 +25,10 @@ UI\Movers.lua
 # Features
 Features\PRDVertical.lua
 Features\PRDClickCast.lua
+Features\GroupFrames.lua
 Features\SizeMatch.lua
+Features\GroupAnchor.lua
+Features\BarArt.lua
 Features\CastBarIcon.lua
 Features\Visibility.lua
 Features\RaidGrowth.lua

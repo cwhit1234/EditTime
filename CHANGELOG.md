@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.0.11] - 2026-12-16
+
+### Added
+- Group Anchor for the Cast Bar: keeps the unlocked bar below, above, left or right of the Party Frames in a
+  party and the Raid Frames in a raid, with X and Y offsets. Dragging the bar in Edit Mode sets the offsets.
+- Match Width and Match Height can follow Current Party or Raid Frames: the size of the member frames
+  showing for the group you're in, updating as people join or leave, in combat too.
+
+### Fixed
+- The Cast Bar's and the Swing Timer bars' art stays crisp when Bar Width or Match Width makes them very
+  wide: the rounded ends of the border, background and fill keep their shape instead of stretching with the bar.
+- Selecting the Micro Menu or the Bags in Edit Mode no longer throws a Lua error from the Bar Width slider.
+- Match Width and Match Height to the Raid Frames use the raid size picked in the Raid Frames' View Raid
+  Size, instead of always a 40 player raid. The match also updates as soon as a Raid or Party Frames
+  setting changes, even when those frames aren't showing in Edit Mode.
+
 ## [1.0.10] - 2026-12-13
 
 ### Added

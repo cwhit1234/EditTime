@@ -37,8 +37,13 @@ same as if you did it by hand. Blizzard still asks first if you have unsaved cha
 Size a frame to the width or height of any other Edit Mode frame. For example, you can make an unlocked cast bar
 exactly as wide as your Essential Cooldowns, or make a vertical micro menu as tall as the minimap. The match keeps
 up as the other frame changes size, and anything that changes during combat is applied when combat ends. Matching the
-Party or Raid Frames always uses the largest they can be, a full party or a full 40 player raid laid out with your
-Edit Mode settings, so the match holds steady in and out of groups.
+Party or Raid Frames always uses a full group, a full party or a raid of the Raid Frames' View Raid Size, laid out
+with your Edit Mode settings, so the match holds steady in and out of groups.
+
+To follow the group you're in instead, pick **Current Party or Raid Frames**. The match then follows the Party
+Frames in a party and the Raid Frames in a raid, sized to the member frames that are showing, so it grows and
+shrinks as people join or leave, in combat too. While you're not in a group, the frame keeps its own size (for
+the Cast Bar, its Bar Width). In Edit Mode it follows whichever of the Party or Raid Frames you selected last.
 
 | Frame                     | Width | Height | Notes                                                   |
 |---------------------------|:-----:|:------:|---------------------------------------------------------|
@@ -53,7 +58,14 @@ Edit Mode settings, so the match holds steady in and out of groups.
 
 Blizzard only gives the Cast Bar a Bar Size setting, which scales the whole bar. Once the Cast Bar is unlocked
 from the Player Frame and moved, EditTime adds a **Bar Width** slider so you can make it wider (or narrower)
-without changing its height. Match Width takes over while it's set.
+without changing its height. Match Width takes over while it's set, except with Current Party or Raid Frames,
+where Bar Width is the width used while you're not in a group.
+
+**Group Anchor** (Cast Bar) keeps the unlocked Cast Bar below, above, left or right of the Party or Raid Frames
+your group is using, so a single layout works for both. Set the gap with the X and Y Offset sliders, or drag
+the bar in Edit Mode and the offsets follow. Combine it with Match Width set to Current Party or Raid Frames to
+make the bar exactly as wide as your group's frames. While you're not in a group, the bar sits where Edit Mode
+placed it. In Edit Mode, click the Party Frames or the Raid Frames to see the bar follow each one.
 
 **Show Spell Icon** (Cast Bar) shows the icon of the spell you're casting beside the unlocked Cast Bar, in the
 same spot Blizzard puts it while the bar is locked under the Player Frame. While the bar is locked, Blizzard

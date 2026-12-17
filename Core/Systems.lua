@@ -124,6 +124,16 @@ local function CastBarNaturalWidth(frame)
 	return 208
 end
 
+-- While EditTime sets a bar's width, its art is sliced so the ends don't stretch (Features/BarArt.lua).
+local function SliceArt(frame, kind, isSliced)
+	if ns.BarArt then ns.BarArt.SetSliced(frame, kind, isSliced) end
+end
+
+local function SetCastBarWidth(frame, width)
+	frame:SetWidth(width)
+	SliceArt(frame, "castBar", true)
+end
+
 local castBar = {
 	mode = "stretch",
 	blockedReason = function(frame)
@@ -133,9 +143,10 @@ local castBar = {
 		return BlockedInDefaultPosition(frame)
 	end,
 	width = {
-		apply = SetWidth,
+		apply = SetCastBarWidth,
 		restore = function(frame)
 			frame:SetWidth(CastBarNaturalWidth(frame))
+			SliceArt(frame, "castBar", false)
 		end,
 		-- Blizzard only offers Bar Size (a scale) for the cast bar. 148 puts the usual 208 width on a 10 pixel step.
 		custom = { min = 148, max = 828, step = 10, natural = CastBarNaturalWidth },
@@ -240,12 +251,23 @@ local statusTrackingBar = {
 }
 
 -- Swing Timer bars (EditModeSwingTimerSystemMixin:UpdateSystemSettingWidth/Height)
+local swingWidth = SettingDimension(SetWidth, function(frame)
+	return ReadSetting(frame, Enum.EditModeSwingTimerSetting, "Width")
+end)
+
 local swingTimer = {
 	mode = "stretch",
 	blockedReason = BlockedIfManagedInDefaultPosition,
-	width = SettingDimension(SetWidth, function(frame)
-		return ReadSetting(frame, Enum.EditModeSwingTimerSetting, "Width")
-	end),
+	width = {
+		apply = function(frame, width)
+			swingWidth.apply(frame, width)
+			SliceArt(frame, "swingTimer", true)
+		end,
+		restore = function(frame)
+			swingWidth.restore(frame)
+			SliceArt(frame, "swingTimer", false)
+		end,
+	},
 	height = SettingDimension(SetHeight, function(frame)
 		return ReadSetting(frame, Enum.EditModeSwingTimerSetting, "Height")
 	end),

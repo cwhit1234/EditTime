@@ -2,6 +2,9 @@
 --
 -- "stretch" systems resize each dimension directly. "scale" systems (icon-based: bags, micro menu) scale
 -- uniformly to reach the target size, so they can follow either width or height, never both at once.
+--
+-- Besides a system, the target can be the current group (GROUP): the member frames of the Party or Raid Frames
+-- showing right now, so the size follows the group as people join or leave.
 local _, ns = ...
 
 local Systems, Layouts, Combat = ns.Systems, ns.Layouts, ns.Combat
@@ -11,6 +14,9 @@ ns.SizeMatch = SizeMatch
 
 local DIMENSIONS = { "width", "height" }
 local FIELD = { width = "widthMatch", height = "heightMatch" }
+-- Stored in place of a system key: "Current Party or Raid Frames", the frames your group uses right now.
+local GROUP = "group"
+SizeMatch.GROUP = GROUP
 local CUSTOM_FIELD = { width = "customWidth", height = "customHeight" }
 local SIZE_EPSILON, SCALE_EPSILON = 0.05, 0.0005
 
@@ -29,7 +35,7 @@ end
 
 -- Party and Raid Frames ---------------------------------------------------------------------------------------------
 -- Blizzard sizes the Party and Raid Frames to the members that are showing, so outside a group they collapse to
--- nothing. A match to them always uses the largest they can be instead, a full party or a full 40 player raid,
+-- nothing. A match to them uses a full group instead: a full party, or a raid of the layout's View Raid Size,
 -- worked out from Edit Mode's settings the way Blizzard lays them out: PartyFrameMixin (a VerticalLayoutFrame of
 -- four member frames), CompactRaidGroup_UpdateLayout for raid style groups, and the raid container's flow layout
 -- (EditModeManagerFrameMixin:UpdateRaidContainerFlow, FlowContainer_DoLayout). Only sizes, settings and Blizzard's
@@ -115,8 +121,26 @@ local function BlizzardStylePartySize(party, dimension)
 	return height + Num(party.spacing) * (count - 1) + Num(party.topPadding) + Num(party.bottomPadding)
 end
 
+-- Enum.ViewRaidSize values by name, so a size added in a later client (e.g. Twenty) is picked up too.
+local VIEW_RAID_COUNTS = { Ten = 10, Twenty = 20, TwentyFive = 25, Thirty = 30, Forty = 40 }
+local viewRaidMembers
+local function ViewRaidMembers(raid)
+	if not viewRaidMembers then
+		viewRaidMembers = {}
+		for name, count in pairs(VIEW_RAID_COUNTS) do
+			local value = Enum.ViewRaidSize and Enum.ViewRaidSize[name]
+			if value ~= nil then viewRaidMembers[value] = count end
+		end
+	end
+	-- Edit Mode's View Raid Size (EditModeManagerFrameMixin:GetNumRaidMembersForcedShown), else a full raid.
+	local value = UnitSetting(raid, "ViewRaidSize")
+	local members = value ~= nil and viewRaidMembers[value] or MAX_RAID
+	return math.min(max(members, 1), MAX_RAID)
+end
+
 local function RaidSize(raid, dimension)
 	local memberWidth, memberHeight = MemberSize(raid)
+	local members = ViewRaidMembers(raid)
 	local hSpacing, vSpacing = Num(raid.flowHorizontalSpacing), Num(raid.flowVerticalSpacing)
 	local displayType = UnitSetting(raid, "RaidGroupDisplayType")
 	local types = Enum.RaidGroupDisplayType or {}
@@ -127,7 +151,7 @@ local function RaidSize(raid, dimension)
 		local horizontal = displayType == types.SeparateGroupsHorizontal
 		local sample = _G.CompactRaidGroup1
 		local title = sample and sample.title and sample.title:GetHeight() or GROUP_TITLE_HEIGHT
-		local groups = ceil(MAX_RAID / MEMBERS_PER_GROUP)
+		local groups = ceil(members / MEMBERS_PER_GROUP)
 		local groupWidth, groupHeight = GroupSize(memberWidth, memberHeight, title, horizontal,
 			SettingOn(raid, "DisplayBorder"))
 		if horizontal then
@@ -138,8 +162,8 @@ local function RaidSize(raid, dimension)
 	else
 		-- Combined groups flow up to Row Size frames per line.
 		local perLine = Num(UnitSetting(raid, "RowSize"))
-		perLine = perLine >= 1 and math.min(perLine, MAX_RAID) or MAX_RAID
-		local lines = ceil(MAX_RAID / perLine)
+		perLine = perLine >= 1 and math.min(perLine, members) or members
+		local lines = ceil(members / perLine)
 		local along, across = perLine, lines
 		if displayType == types.CombineGroupsVertical then
 			width = memberWidth * across + hSpacing * (across - 1)
@@ -152,7 +176,8 @@ local function RaidSize(raid, dimension)
 	return dimension == "width" and width or height
 end
 
--- The size to match: the largest the Party or Raid Frames can be, otherwise the frame's own.
+-- The size to match: a full party, or a raid of the View Raid Size, for the Party or Raid Frames; otherwise the
+-- frame's own.
 local function MatchSize(target, dimension)
 	local size
 	if Systems.IsRaidFrames(target) then
@@ -218,6 +243,11 @@ local function HookTarget(frame)
 	if targetHooked[frame] then return end
 	targetHooked[frame] = true
 	frame:HookScript("OnSizeChanged", ns.RequestRefresh)
+	-- Settings the match is worked out from (View Raid Size, Frame Width, Row Size) may not resize the frame,
+	-- for example while it isn't shown in Edit Mode.
+	if type(frame.UpdateSystemSetting) == "function" then
+		hooksecurefunc(frame, "UpdateSystemSetting", ns.RequestRefresh)
+	end
 	HookScale(frame)
 end
 
@@ -276,23 +306,40 @@ local function IsModified(frame, what)
 	return m ~= nil and m[what] == true
 end
 
--- The target's size in the source frame's coordinate space, or nil if the target has no size yet.
-local function TargetSizeFor(source, target, dimension)
-	local size = MatchSize(target, dimension)
-	local targetScale, sourceScale = target:GetEffectiveScale(), source:GetEffectiveScale()
-	if not (size and size > 0 and sourceScale and sourceScale > 0) then
-		return nil
+-- The target's size in screen pixels, or nil if it has no size yet. For GROUP: the box around the member frames
+-- of the Party or Raid Frames your group uses now (Features/GroupFrames.lua), nil while you're not in a group.
+local function TargetPixels(target, dimension)
+	local size, scale
+	if target == GROUP then
+		local system, _, _, width, height = ns.GroupFrames.Get()
+		if not system then return nil end
+		size, scale = dimension == "width" and width or height, 1
+	else
+		size, scale = MatchSize(target, dimension), target:GetEffectiveScale()
 	end
-	return size * targetScale / sourceScale
+	if not (size and size > 0 and scale and scale > 0) then return nil end
+	return size * scale
 end
 
--- Size comes from the matched frame if there is one, otherwise from the custom size slider.
+-- The target's size in the source frame's coordinate space, or nil if the target has no size yet.
+local function TargetSizeFor(source, target, dimension)
+	local pixels, sourceScale = TargetPixels(target, dimension), source:GetEffectiveScale()
+	if not (pixels and sourceScale and sourceScale > 0) then
+		return nil
+	end
+	return pixels / sourceScale
+end
+
+-- Size comes from the matched frame if there is one, otherwise from the custom size slider. Matched to the
+-- current group while you're not in one, the custom size (or Blizzard's) is used.
 local function ApplyStretch(frame, adapter, dimension, target, custom)
 	local handler = adapter[dimension]
 	if not handler then return end
 
 	local size = custom
-	if target then
+	if target == GROUP then
+		size = TargetSizeFor(frame, target, dimension) or custom
+	elseif target then
 		size = TargetSizeFor(frame, target, dimension)
 		if not size then return end -- keep the last good size
 	end
@@ -314,15 +361,18 @@ local function ApplyStretch(frame, adapter, dimension, target, custom)
 end
 
 local function ApplyScale(frame, adapter, dimension, target)
+	local targetPixels = target and TargetPixels(target, dimension)
+	if target == GROUP and not targetPixels then
+		target = nil -- not in a group: Blizzard's scale
+	end
 	if target then
 		local ownSize = GetSize(frame, dimension)
-		local targetSize = MatchSize(target, dimension)
 		local parent = frame:GetParent()
 		local parentScale = parent and parent:GetEffectiveScale() or 1
-		if not (ownSize and ownSize > 0 and targetSize and targetSize > 0 and parentScale > 0) then
+		if not (ownSize and ownSize > 0 and targetPixels and parentScale > 0) then
 			return -- keep the last good scale
 		end
-		local scale = targetSize * target:GetEffectiveScale() / (ownSize * parentScale)
+		local scale = targetPixels / (ownSize * parentScale)
 		Combat.Run(frame, function()
 			Mark(frame, "scale", true)
 			SetScaleKeepingPosition(frame, scale)
@@ -336,6 +386,7 @@ local function ApplyScale(frame, adapter, dimension, target)
 end
 
 local function Refresh()
+	local wantsGroup = false
 	for _, frame in ipairs(Systems.GetRegistered()) do
 		local adapter = Systems.GetSizeAdapter(frame)
 		if adapter and frame.systemInfo ~= nil then
@@ -347,10 +398,15 @@ local function Refresh()
 			for _, dimension in ipairs(DIMENSIONS) do
 				blocked[dimension] = Systems.SizeBlockedReason(frame, adapter, dimension) ~= nil
 				local targetKey = not blocked[dimension] and SizeMatch.GetTarget(sourceKey, dimension)
-				local target = targetKey and Systems.FrameFor(targetKey)
-				if target and target ~= frame then
-					HookTarget(target)
-					targets[dimension] = target
+				if targetKey == GROUP then
+					wantsGroup = true
+					targets[dimension] = GROUP
+				else
+					local target = targetKey and Systems.FrameFor(targetKey)
+					if target and target ~= frame then
+						HookTarget(target)
+						targets[dimension] = target
+					end
 				end
 			end
 
@@ -369,9 +425,12 @@ local function Refresh()
 			end
 		end
 	end
+	ns.GroupFrames.SetWanted(SizeMatch, wantsGroup)
 end
 
 ns.RegisterRefresher(Refresh)
+-- The group's frames moved, resized or switched between party and raid.
+ns.GroupFrames.OnChanged(Refresh)
 
 -- Panel rows ----------------------------------------------------------------------------------------------------------
 
@@ -399,7 +458,7 @@ for order, dimension in ipairs(DIMENSIONS) do
 		choices = function(system)
 			local sourceKey = Systems.KeyFor(system)
 			local current = SizeMatch.GetTarget(sourceKey, dimension)
-			local list = { { value = false, text = NONE } }
+			local list = { { value = false, text = NONE }, { value = GROUP, text = ns.L.MATCH_CURRENT_GROUP } }
 			for _, entry in ipairs(Systems.List()) do
 				local eligible = entry.key ~= sourceKey
 					and (entry.frame:IsShown() or entry.key == current)
@@ -418,9 +477,11 @@ end
 local CUSTOM_LABELS = { width = "BAR_WIDTH" }
 
 for order, dimension in ipairs(DIMENSIONS) do
+	-- The custom size of a stretch system's dimension, or nil (never false: appliesTo checks for nil).
 	local function Custom(system)
 		local adapter = Systems.GetSizeAdapter(system)
-		return adapter and adapter.mode == "stretch" and adapter[dimension] and adapter[dimension].custom
+		local handler = adapter and adapter.mode == "stretch" and adapter[dimension]
+		return handler and handler.custom or nil
 	end
 
 	if CUSTOM_LABELS[dimension] then
@@ -436,7 +497,9 @@ for order, dimension in ipairs(DIMENSIONS) do
 			disabledReason = function(system)
 				local reason = Systems.SizeBlockedReason(system, Systems.GetSizeAdapter(system), dimension)
 				if reason then return reason end
-				if SizeMatch.GetTarget(Systems.KeyFor(system), dimension) then
+				-- Matched to the current group, the slider sets the size used while you're not in one.
+				local target = SizeMatch.GetTarget(Systems.KeyFor(system), dimension)
+				if target and target ~= GROUP then
 					return ns.L.BAR_WIDTH_MATCHED_TOOLTIP
 				end
 				return nil

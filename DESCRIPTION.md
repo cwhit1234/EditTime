@@ -14,7 +14,10 @@ a panel attached to Blizzard's own settings window, styled to match. Every setti
 - **Match Width and Match Height.** Make your cast bar exactly as wide as your Essential Cooldowns, or your
   vertical micro menu as tall as the minimap. Works with the cast bar, Personal Resource Display, experience and
   reputation bars, swing timer bars, damage meter, chat frame, bags and micro menu, and keeps up as the other
-  frame changes size.
+  frame changes size. Match the Party or Raid Frames your group is using right now, and the size follows your
+  group as people join or leave. The cast bar and swing timer art stays crisp however wide they get.
+- **Cast Bar Group Anchor.** Keep the cast bar below, above or beside your party frames in a party and your raid
+  frames in a raid, so one layout works for both.
 - **Cast Bar spell icon.** Show the spell icon beside the Cast Bar after unlocking it from the Player Frame,
   just like Blizzard does while it's locked.
 - **Vertical Personal Resource Display.** Stand the health and power bars up side by side and match their height

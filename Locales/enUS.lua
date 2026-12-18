@@ -21,14 +21,12 @@ L.GROUP_ANCHOR_RIGHT = "Right of Party or Raid Frames"
 L.GROUP_ANCHOR_X = "X Offset"
 L.GROUP_ANCHOR_Y = "Y Offset"
 L.SHOW_SPELL_ICON = "Show Spell Icon"
+L.SHOW_SPELL_RANK = "Show Spell Rank"
+-- Spell name, then its rank as the game words it ("Rank 2").
+L.SPELL_WITH_RANK = "%s (%s)"
 L.SPELL_ICON_LOCKED_TOOLTIP = "Blizzard already shows the spell icon while the cast bar is locked to the Player Frame."
 L.VISIBILITY = "Visibility"
 
-L.HORIZONTAL_GROWTH = "Horizontal Growth"
-L.VERTICAL_GROWTH = "Vertical Growth"
-L.GROWTH_CENTER = "Center"
-L.GROWTH_LEFT = "Left"
-L.GROWTH_RIGHT = "Right"
 L.GROWTH_UP = "Up"
 L.GROWTH_DOWN = "Down"
 

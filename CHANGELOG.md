@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.0.12] - 2026-12-18
+
+### Added
+- Show Spell Rank for the Cast Bar: the bar's text shows the rank of the spell you're casting, such as
+  Healing Wave (Rank 2).
+
+### Removed
+- Horizontal Growth and Vertical Growth for the Raid Frames. They fought Blizzard's own raid frame layout, so the
+  frames wouldn't stay where they were placed. The Raid Frames now stay exactly where Edit Mode puts them.
+
+### Changed
+- Edit Mode shows the Cast Bar with Group Anchor at its own position (where it goes while you're not in a group)
+  until you click the Party Frames or the Raid Frames. The group preview stays while you then select the Cast Bar,
+  and ends when you select anything else or click away. Match Width to Current Party or Raid Frames previews the
+  same way.
+
+### Fixed
+- Moving the Cast Bar while Edit Mode previews it following the Party or Raid Frames no longer moves its own
+  position. Dragging or nudging it there only sets the Group Anchor offsets.
+- Class / Reaction health bar colors show other players' class colors in raids and dungeons, where the game
+  hides who a Target of Target or Focus Target is. Group members are recognized and shown in their class
+  color instead of the dark blue for friendly players. A bar with no color to show goes back to Blizzard's
+  instead of keeping the previous unit's color.
+
 ## [1.0.11] - 2026-12-16
 
 ### Added

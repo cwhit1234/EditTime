@@ -3,8 +3,10 @@
 --
 -- Which frames:
 --   * Outside Edit Mode: the Raid Frames in a raid, otherwise the Party Frames. Nothing while you're not in a group.
---   * In Edit Mode, where both previews can show at once: whichever of the two you selected last. Until you
---     select one, the frames for the group you're in (Party Frames while solo).
+--   * In Edit Mode: nothing at first, so what follows the group shows where it is while you're not in a group.
+--     Click the Party or Raid Frames to preview following them. That preview stays while you then select a frame
+--     that follows the group (the Cast Bar with Group Anchor, say, to drag it), and ends when you select anything
+--     else or click away.
 --   If the preferred frames aren't showing, the other ones are used.
 --
 -- The box covers the member frames on screen (CompactUnitFrames, or the Blizzard style party member frames), not the
@@ -30,7 +32,8 @@ local POLL_INTERVAL = 0.1 -- outside Edit Mode; hooks catch most changes sooner
 local MAX_DEPTH = 3       -- raid container > group > member frame
 
 local editModeActive = false
-local selected -- "party" or "raid": the group frames selected last in Edit Mode
+local selected -- "party" or "raid": the group frames previewed in Edit Mode, nil for none
+local keepers = {} -- functions(frame): true if selecting that frame keeps the preview
 
 local function FindSystem(test)
 	for _, frame in ipairs(Systems.GetRegistered()) do
@@ -115,10 +118,9 @@ end
 local function Preferred()
 	local party, raid = FindSystem(Systems.IsPartyFrames), FindSystem(Systems.IsRaidFrames)
 	if editModeActive then
-		if selected == "raid" or (selected == nil and IsInRaid()) then
-			return raid, party
-		end
-		return party, raid
+		if selected == "raid" then return raid, party end
+		if selected == "party" then return party, raid end
+		return nil, nil
 	end
 	if not IsInGroup() then return nil, nil end
 	if IsInRaid() then return raid, party end
@@ -135,6 +137,18 @@ function GroupFrames.Get()
 		end
 	end
 	return nil
+end
+
+-- fn(frame) returns true for a frame that follows the group: selecting it in Edit Mode keeps the preview.
+function GroupFrames.KeepPreviewWhenSelected(fn)
+	keepers[#keepers + 1] = fn
+end
+
+local function KeepsPreview(frame)
+	for _, fn in ipairs(keepers) do
+		if fn(frame) then return true end
+	end
+	return false
 end
 
 -- Change tracking ---------------------------------------------------------------------------------------------------------
@@ -234,20 +248,29 @@ ns.OnReady(function()
 	if manager then
 		hooksecurefunc(manager, "SelectSystem", function(_, frame)
 			if not frame then return end
+			local previous = selected
 			if Systems.IsRaidFrames(frame) then
 				selected = "raid"
 			elseif Systems.IsPartyFrames(frame) then
 				selected = "party"
-			else
-				return
+			elseif not KeepsPreview(frame) then
+				selected = nil
 			end
-			CheckSoon()
+			if selected ~= previous then CheckSoon() end
 		end)
+		if type(manager.ClearSelectedSystem) == "function" then
+			hooksecurefunc(manager, "ClearSelectedSystem", function()
+				if selected ~= nil then
+					selected = nil
+					CheckSoon()
+				end
+			end)
+		end
 	end
 
 	EventRegistry:RegisterCallback("EditMode.Enter", function()
 		editModeActive = true
-		selected = nil -- start on the group you're in
+		selected = nil -- start where things sit while you're not in a group
 		CheckSoon()
 	end, GroupFrames)
 	EventRegistry:RegisterCallback("EditMode.Exit", function()

@@ -3,13 +3,18 @@
 -- Party or Raid Frames" (Features/SizeMatch.lua), it's also as wide as the frames showing.
 --
 -- Which frames, and the box around them, come from Features/GroupFrames.lua. While you're not in a group, the bar
--- is where Edit Mode put it. In Edit Mode it follows the group frames you selected last.
+-- is at its own Edit Mode position. Edit Mode shows that position too, until you click the Party or Raid Frames
+-- to preview the bar following them.
 --
 -- The bar is placed with its original widget methods (SetPointBase / ClearAllPointsBase), never Edit Mode's
 -- SetPoint override, which writes Edit Mode state. The bar isn't protected, so it keeps following in combat.
 --
--- Moving the bar in Edit Mode (dragging or the arrow keys) sets the offsets to where you dropped it. Blizzard saves
--- that spot as the bar's own position too, which is used while you're not in a group.
+-- Moving the bar in Edit Mode:
+--   * At its own position: Blizzard's normal move. It sets the position used while you're not in a group.
+--   * While it previews following the group: the move (a drag or an arrow key) sets the X and Y offsets.
+--     Blizzard saves a move from where the bar shows, which would turn the group spot into the bar's own
+--     position. So right after the move, before Blizzard saves, the bar is put back at its own position and
+--     the save keeps that. Nothing of Blizzard's is written to, so Edit Mode isn't tainted.
 local _, ns = ...
 
 local Systems, Layouts, Combat, GroupFrames = ns.Systems, ns.Layouts, ns.Combat, ns.GroupFrames
@@ -22,7 +27,7 @@ local FIELD_SIDE, FIELD_X, FIELD_Y = "groupAnchor", "groupAnchorX", "groupAnchor
 local OFFSET_MIN, OFFSET_MAX = -500, 500
 local DEPENDENCY_DEPTH = 6
 
-local abs, floor, min, max, type, ipairs = math.abs, math.floor, math.min, math.max, type, ipairs
+local abs, floor, min, max, type, ipairs, pairs = math.abs, math.floor, math.min, math.max, type, ipairs, pairs
 
 -- For each side: the bar's point, and where it goes on the group's box (fractions from the left and the bottom).
 local PLACEMENT = {
@@ -120,19 +125,21 @@ local function Place(bar, side, pixelX, pixelY)
 	anchoredByUs = true
 end
 
--- Blizzard's own anchor for the bar, as EditModeSystemMixin:ApplySystemAnchor sets it.
-local function RestoreBlizzardAnchor(bar)
+-- Blizzard's own anchor for the bar, as EditModeSystemMixin:ApplySystemAnchor sets it, shifted by dx, dy (the bar's
+-- own units) if given.
+local function RestoreBlizzardAnchor(bar, dx, dy)
 	anchoredByUs = false
 	local info = bar.systemInfo and bar.systemInfo.anchorInfo
 	if not (info and info.point) then return end
 	local scale = bar:GetScale()
+	dx, dy = dx or 0, dy or 0
 	ClearPoints(bar)
-	SetPointOn(bar, info.point, _G[info.relativeTo] or UIParent, info.relativePoint, info.offsetX / scale,
-		info.offsetY / scale)
+	SetPointOn(bar, info.point, _G[info.relativeTo] or UIParent, info.relativePoint, info.offsetX / scale + dx,
+		info.offsetY / scale + dy)
 	local info2 = bar.systemInfo.anchorInfo2
 	if info2 and info2.point then
-		SetPointOn(bar, info2.point, _G[info2.relativeTo] or UIParent, info2.relativePoint, info2.offsetX / scale,
-			info2.offsetY / scale)
+		SetPointOn(bar, info2.point, _G[info2.relativeTo] or UIParent, info2.relativePoint, info2.offsetX / scale + dx,
+			info2.offsetY / scale + dy)
 	end
 end
 
@@ -170,6 +177,10 @@ end
 
 ns.RegisterRefresher(Apply)
 GroupFrames.OnChanged(Apply)
+-- Selecting the bar (to drag it) keeps the group preview.
+GroupFrames.KeepPreviewWhenSelected(function(frame)
+	return frame == Bar() and Settings(frame) ~= nil
+end)
 
 -- Moving the bar in Edit Mode ---------------------------------------------------------------------------------------------
 
@@ -204,6 +215,53 @@ local function SaveDroppedOffsets(bar)
 	Layouts.Set(key, FIELD_Y, y ~= 0 and y or nil)
 end
 
+local function AddToOffsets(bar, dx, dy)
+	local key = Systems.KeyFor(bar)
+	local x, y = ClampOffset(Offset(key, FIELD_X) + dx), ClampOffset(Offset(key, FIELD_Y) + dy)
+	Layouts.Set(key, FIELD_X, x ~= 0 and x or nil)
+	Layouts.Set(key, FIELD_Y, y ~= 0 and y or nil)
+end
+
+-- The arrow key being handled, as EditModeSystemMixin:ProcessMovementKey reads it: dx, dy in the bar's units.
+-- nil unless exactly one arrow key is down.
+local ARROWS = { UP = { 0, 1 }, DOWN = { 0, -1 }, LEFT = { -1, 0 }, RIGHT = { 1, 0 } }
+local function ArrowDelta(bar)
+	local keys = bar.downKeys
+	if type(keys) ~= "table" then return nil end
+	local found
+	for key, direction in pairs(ARROWS) do
+		if keys[key] then
+			if found then return nil end
+			found = direction
+		end
+	end
+	if not found then return nil end
+	local step = (bar.IsShiftKeyDown and bar:IsShiftKeyDown()) and 10 or 1
+	return found[1] * step, found[2] * step
+end
+
+-- Blizzard calls StopMovingOrSizing at the end of a drag (before it saves the position) and before an arrow key
+-- move (which moves the bar from where it shows, then saves). While the bar previews following the group, the move
+-- goes to the offsets, and the bar goes back to its own position for Blizzard to save:
+--   * Drag: as dropped. Then Blizzard saves the bar's own position unchanged.
+--   * Arrow key: shifted back by the step Blizzard is about to add, so its own position comes out unchanged.
+local function OnStopMoving(bar)
+	local manager = EditModeManagerFrame
+	if not (anchoredByUs and bar.isSelected and manager and manager:IsEditModeActive()) then return end
+	if BlockedReason(bar) or not Settings(bar) then return end
+
+	if bar.isDragging then
+		SaveDroppedOffsets(bar)
+		RestoreBlizzardAnchor(bar)
+		return
+	end
+	local dx, dy = ArrowDelta(bar)
+	if not dx then return end
+	local scale = bar:GetScale()
+	AddToOffsets(bar, dx * scale, dy * scale)
+	RestoreBlizzardAnchor(bar, -dx, -dy)
+end
+
 -- Hooks -------------------------------------------------------------------------------------------------------------------
 
 -- Blizzard placed the bar itself (layout applied, locked or unlocked, moved).
@@ -227,16 +285,12 @@ ns.OnReady(function()
 		end
 	end
 
-	-- Every Edit Mode move ends here: drag stop (after snapping), arrow keys, and snaps broken by other frames.
-	-- Only a move you made yourself (the bar is selected) changes the offsets.
+	if type(bar.StopMovingOrSizing) == "function" then
+		hooksecurefunc(bar, "StopMovingOrSizing", OnStopMoving)
+	end
+	-- Every Edit Mode move ends here, after Blizzard has saved it: the bar follows the group again if it should.
 	if type(bar.OnSystemPositionChange) == "function" then
-		hooksecurefunc(bar, "OnSystemPositionChange", function(self)
-			local manager = EditModeManagerFrame
-			if self.isSelected and manager and manager:IsEditModeActive() then
-				SaveDroppedOffsets(self)
-			end
-			OnBlizzardAnchor()
-		end)
+		hooksecurefunc(bar, "OnSystemPositionChange", OnBlizzardAnchor)
 	end
 end)
 

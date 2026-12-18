@@ -43,7 +43,9 @@ with your Edit Mode settings, so the match holds steady in and out of groups.
 To follow the group you're in instead, pick **Current Party or Raid Frames**. The match then follows the Party
 Frames in a party and the Raid Frames in a raid, sized to the member frames that are showing, so it grows and
 shrinks as people join or leave, in combat too. While you're not in a group, the frame keeps its own size (for
-the Cast Bar, its Bar Width). In Edit Mode it follows whichever of the Party or Raid Frames you selected last.
+the Cast Bar, its Bar Width). Edit Mode shows that too, until you click the Party Frames or the Raid Frames to
+preview following them. The preview stays while you select the matched frame, and ends when you select anything
+else or click away.
 
 | Frame                     | Width | Height | Notes                                                   |
 |---------------------------|:-----:|:------:|---------------------------------------------------------|
@@ -62,14 +64,22 @@ without changing its height. Match Width takes over while it's set, except with 
 where Bar Width is the width used while you're not in a group.
 
 **Group Anchor** (Cast Bar) keeps the unlocked Cast Bar below, above, left or right of the Party or Raid Frames
-your group is using, so a single layout works for both. Set the gap with the X and Y Offset sliders, or drag
-the bar in Edit Mode and the offsets follow. Combine it with Match Width set to Current Party or Raid Frames to
-make the bar exactly as wide as your group's frames. While you're not in a group, the bar sits where Edit Mode
-placed it. In Edit Mode, click the Party Frames or the Raid Frames to see the bar follow each one.
+your group is using, so a single layout works for both. Combine it with Match Width set to Current Party or Raid
+Frames to make the bar exactly as wide as your group's frames. While you're not in a group, the bar sits at its
+own Edit Mode position.
+
+In Edit Mode the bar starts at that position: drag it to set where it goes while you're not in a group. Click
+the Party Frames or the Raid Frames to see the bar follow them. Then select the bar and drag it, or use the arrow
+keys, to set the gap; the X and Y Offset sliders set it too. Moving the bar during that preview never changes its
+own position.
 
 **Show Spell Icon** (Cast Bar) shows the icon of the spell you're casting beside the unlocked Cast Bar, in the
 same spot Blizzard puts it while the bar is locked under the Player Frame. While the bar is locked, Blizzard
 already shows the icon, so the option is greyed out.
+
+**Show Spell Rank** (Cast Bar) adds the rank of the spell you're casting to the bar's text, so Healing Wave shows
+as Healing Wave (Rank 2). Spells without ranks keep their plain name. Works whether the bar is locked to the Player
+Frame or not.
 
 Bags and the Micro Menu scale evenly so the buttons keep their shape. Since a single scale can only fit one
 target, choosing a width match clears the height match and vice versa. Any Edit Mode frame can be the one you
@@ -107,10 +117,6 @@ bars, Bags and Micro Menu. Everything shows while Edit Mode is open. In vehicles
 moves onto Blizzard's vehicle bar and stays usable there.
 
 ### Party and Raid Frames
-
-**Growth** (Raid Frames). Pick a horizontal direction (Right, Center or Left) and a vertical one (Down, Center or
-Up). The frames sit where you placed them in Edit Mode and grow or shrink around that point as people join and
-leave, so a centered healing layout stays centered.
 
 **Hide Own Frame** (Raid Frames and raid style Party Frames). Removes your own frame and closes the gap it leaves.
 If Blizzard redraws the frames during combat, for example when someone leaves the group, your frame may come back

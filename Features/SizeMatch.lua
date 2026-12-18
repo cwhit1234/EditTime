@@ -429,6 +429,15 @@ local function Refresh()
 end
 
 ns.RegisterRefresher(Refresh)
+-- Selecting a frame matched to the current group in Edit Mode keeps the group preview.
+ns.GroupFrames.KeepPreviewWhenSelected(function(frame)
+	if not (Systems.GetSizeAdapter(frame) and frame.systemInfo ~= nil) then return false end
+	local key = Systems.KeyFor(frame)
+	for _, dimension in ipairs(DIMENSIONS) do
+		if SizeMatch.GetTarget(key, dimension) == GROUP then return true end
+	end
+	return false
+end)
 -- The group's frames moved, resized or switched between party and raid.
 ns.GroupFrames.OnChanged(Refresh)
 

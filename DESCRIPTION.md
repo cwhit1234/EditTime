@@ -20,6 +20,7 @@ a panel attached to Blizzard's own settings window, styled to match. Every setti
   frames in a raid, so one layout works for both.
 - **Cast Bar spell icon.** Show the spell icon beside the Cast Bar after unlocking it from the Player Frame,
   just like Blizzard does while it's locked.
+- **Cast Bar spell rank.** Show the rank of the spell you're casting on the Cast Bar, like Healing Wave (Rank 2).
 - **Vertical Personal Resource Display.** Stand the health and power bars up side by side and match their height
   to another frame, like your raid style party frames.
 - **Click casting on the Personal Resource Display.** Heal or buff yourself by clicking its bars with your click
@@ -28,8 +29,6 @@ a panel attached to Blizzard's own settings window, styled to match. Every setti
   keep their icons centered without the gaps hidden or empty icons leave behind.
 - **Visibility.** Always, In Combat, Out of Combat or Hidden for the minimap, quest tracker, experience and
   reputation bars, bags and micro menu.
-- **Raid frame growth.** Grow your raid frames from the center, or in any direction, so a centered healing
-  layout stays centered as people join and leave.
 - **Party and raid frame options.** Hide your own frame, hide the "Party" title, hide DPS role icons, and only
   show power bars for tanks and healers.
 - **Unit frame options.** Class / Reaction health bar colors for the Player, Target, Focus, Target of Target and

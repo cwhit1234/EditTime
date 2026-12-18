@@ -21,6 +21,7 @@ local ipairs, type = ipairs, type
 local UnitExists, UnitIsConnected, UnitIsPlayer, UnitClass = UnitExists, UnitIsConnected, UnitIsPlayer, UnitClass
 local UnitIsTapDenied, UnitSelectionColor = UnitIsTapDenied, UnitSelectionColor
 local UnitTreatAsPlayerForDisplay = UnitTreatAsPlayerForDisplay
+local UnitIsUnit, UnitGUID, IsInGroup, IsInRaid, GetNumGroupMembers = UnitIsUnit, UnitGUID, IsInGroup, IsInRaid, GetNumGroupMembers
 
 -- A value is only used when it's a plain (non secret) value.
 local function Plain(value)
@@ -39,7 +40,7 @@ end
 -- The same greys Blizzard's nameplates and raid frames use.
 local GREY, TAPPED = 0.5, 0.9
 
-local function ClassColor(unit)
+local function ClassColorOf(unit)
 	local _, classToken = UnitClass(unit)
 	classToken = Plain(classToken)
 	if type(classToken) ~= "string" then return nil end
@@ -49,7 +50,46 @@ local function ClassColor(unit)
 	return nil
 end
 
--- Returns r, g, b for the unit, or nil to leave the bar alone.
+-- True only when it's certain both tokens are the same unit.
+local function SameUnit(a, b)
+	local same = Plain(UnitIsUnit(a, b))
+	if same ~= nil then return same == true end
+	local guidA, guidB = Plain(UnitGUID(a)), Plain(UnitGUID(b))
+	return guidA ~= nil and guidA == guidB
+end
+
+-- In raids and dungeons the client can hide who a compound unit (targettarget, focustarget) is, so UnitClass
+-- on it comes back secret. Your own group members' tokens (raid1, party2) aren't hidden, so the unit is
+-- matched to one of them and its class read from there.
+local function GroupToken(unit)
+	if SameUnit(unit, "player") then return "player" end
+	if not IsInGroup() then return nil end
+	local prefix, count = "party", GetNumGroupMembers()
+	if IsInRaid() then
+		prefix = "raid"
+	else
+		count = count - 1 -- party1..4 leave out the player
+	end
+	for i = 1, count do
+		local token = prefix .. i
+		if SameUnit(unit, token) then return token end
+	end
+	return nil
+end
+
+-- knownPlayer: UnitIsPlayer said yes. When that's hidden too, only a group match counts, because NPCs have a
+-- class as well.
+local function ClassColor(unit, knownPlayer)
+	if knownPlayer then
+		local r, g, b = ClassColorOf(unit)
+		if r then return r, g, b end
+	end
+	local token = GroupToken(unit)
+	if token then return ClassColorOf(token) end
+	return nil
+end
+
+-- Returns r, g, b for the unit, or nil for Blizzard's own bar.
 local function UnitHealthColor(unit)
 	if type(unit) ~= "string" or Plain(UnitExists(unit)) ~= true then return nil end
 
@@ -57,11 +97,16 @@ local function UnitHealthColor(unit)
 		return GREY, GREY, GREY
 	end
 
-	local isPlayer = Plain(UnitIsPlayer(unit)) == true
-		or (UnitTreatAsPlayerForDisplay and Plain(UnitTreatAsPlayerForDisplay(unit)) == true)
-	if isPlayer then
-		local r, g, b = ClassColor(unit)
+	local isPlayer = Plain(UnitIsPlayer(unit))
+	if isPlayer ~= true and UnitTreatAsPlayerForDisplay and Plain(UnitTreatAsPlayerForDisplay(unit)) == true then
+		isPlayer = true
+	end
+	if isPlayer ~= false then
+		-- A player, or not known (hidden): a group member is shown in their class color.
+		local r, g, b = ClassColor(unit, isPlayer == true)
 		if r then return r, g, b end
+		-- A player whose class is hidden: Blizzard's bar, never the friendly-player blue.
+		if isPlayer == true then return nil end
 	end
 
 	if Plain(UnitIsTapDenied(unit)) == true then
@@ -79,19 +124,23 @@ end
 local classBars = setmetatable({}, { __mode = "k" }) -- [health bar] = true while set to Class / Reaction
 local tinted = setmetatable({}, { __mode = "k" })    -- [health bar] = true while EditTime has changed its look
 
-local function Tint(bar)
-	local r, g, b = UnitHealthColor(bar.unit)
-	if not r then return end
-	bar:SetStatusBarDesaturated(true)
-	bar:SetStatusBarColor(r, g, b)
-	tinted[bar] = true
-end
-
 local function Untint(bar)
 	if not tinted[bar] then return end
 	bar:SetStatusBarDesaturated(false)
 	bar:SetStatusBarColor(1, 1, 1)
 	tinted[bar] = nil
+end
+
+-- With no color to show, the bar goes back to Blizzard's look instead of keeping the last unit's color.
+local function Tint(bar)
+	local r, g, b = UnitHealthColor(bar.unit)
+	if not r then
+		Untint(bar)
+		return
+	end
+	bar:SetStatusBarDesaturated(true)
+	bar:SetStatusBarColor(r, g, b)
+	tinted[bar] = true
 end
 
 local function OnHealthBarUpdated(bar)

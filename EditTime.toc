@@ -30,8 +30,8 @@ Features\SizeMatch.lua
 Features\GroupAnchor.lua
 Features\BarArt.lua
 Features\CastBarIcon.lua
+Features\CastBarRank.lua
 Features\Visibility.lua
-Features\RaidGrowth.lua
 Features\GroupLayout.lua
 Features\UnitFrameElements.lua
 Features\UnitFrameText.lua

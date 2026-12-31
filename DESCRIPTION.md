@@ -21,6 +21,8 @@ a panel attached to Blizzard's own settings window, styled to match. Every setti
 - **Cast Bar spell icon.** Show the spell icon beside the Cast Bar after unlocking it from the Player Frame,
   just like Blizzard does while it's locked.
 - **Cast Bar spell rank.** Show the rank of the spell you're casting on the Cast Bar, like Healing Wave (Rank 2).
+- **Five second rule spark.** A spark runs along your mana bar for the five seconds after you spend mana, on the
+  Player Frame, the Personal Resource Display, or both.
 - **Vertical Personal Resource Display.** Stand the health and power bars up side by side and match their height
   to another frame, like your raid style party frames.
 - **Click casting on the Personal Resource Display.** Heal or buff yourself by clicking its bars with your click
@@ -28,7 +30,7 @@ a panel attached to Blizzard's own settings window, styled to match. Every setti
 - **Cooldown Manager.** Hide the cooldown swipe on Essential Cooldowns, Utility Cooldowns and Tracked Buffs, and
   keep their icons centered without the gaps hidden or empty icons leave behind.
 - **Visibility.** Always, In Combat, Out of Combat or Hidden for the minimap, quest tracker, experience and
-  reputation bars, bags and micro menu.
+  reputation bars, bags and micro menu. Damage Meter windows can each be set to show only out of combat.
 - **Party and raid frame options.** Hide your own frame, hide the "Party" title, hide DPS role icons, and only
   show power bars for tanks and healers.
 - **Unit frame options.** Class / Reaction health bar colors for the Player, Target, Focus, Target of Target and
@@ -53,8 +55,9 @@ a panel attached to Blizzard's own settings window, styled to match. Every setti
   fading.
 - **Keybind text.** Shorten action bar keybinds (Shift + Mouse Button 4 becomes SM4) or hide them.
 - **Experience and reputation text.** Show Current / Max, a percentage, or both.
-- **More frames you can move.** Target of Target, Focus Target, Toasts and Loot Rolls get Edit Mode selection
-  boxes, complete with grid and frame snapping. Toasts and loot rolls can also grow downward.
+- **More frames you can move.** Target of Target, Focus Target, Toasts, Loot Rolls and the extra Damage Meter
+  windows get Edit Mode selection boxes, complete with grid and frame snapping. New Damage Meter windows start
+  the same size as the first. Toasts and loot rolls can also grow downward.
 
 ## Notes
 

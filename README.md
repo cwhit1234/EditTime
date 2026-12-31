@@ -137,6 +137,13 @@ Reaction. With Class / Reaction, players show in their class color, and everyone
 depending on how they feel about you, or grey when they're tapped by someone else or offline. Each frame has its
 own setting, so you can color your target by class and keep your own frame green.
 
+**Show Five Second Rule** (Player Frame and Personal Resource Display) runs a spark along your mana bar for the
+five seconds after you spend mana, while your spirit regeneration is paused. When it reaches the end, full regen
+is back. It counts casts that actually took mana, so a free cast such as one with Clearcasting doesn't start it.
+The Player Frame and the Personal Resource Display each have their own checkbox. On a vertical Personal Resource
+Display the spark climbs from bottom to top. While Edit Mode is open it loops, so you can see where it shows. It
+only appears while the bar shows mana, not in forms that use rage or energy.
+
 **Hide Debuffs** (Target of Target and Focus Target frames) removes the small debuff icons Blizzard shows beside
 each frame. The two frames are set separately.
 
@@ -261,6 +268,17 @@ Blizzard's: click one to select it, drag it to move it, and use Reset To Default
 | Focus Target     | Saved relative to the Focus Frame, so it still follows it          |
 | Toasts           | Can grow up (the default) or down                                  |
 | Loot Rolls       | Can grow up (the default) or down                                  |
+| Damage Meter 2, 3| Extra Damage Meter windows (Healing Done, Interrupts and so on)    |
+
+Blizzard's Damage Meter can show up to three windows, but only the first has an Edit Mode box. EditTime adds one
+for each extra window, labelled with the meter type it shows, and saves its position per layout. A new window
+starts the same size as the first one, and EditTime remembers that size. Moving or resizing an extra window by
+hand outside Edit Mode updates the saved spot.
+
+**Show Only Out of Combat** hides a Damage Meter window during combat, the one choice Blizzard's Visibility
+setting doesn't have. Each window has its own checkbox: below the Damage Meter's settings for the first window,
+and in the box settings of the others. Blizzard's Visibility setting still shows or hides the whole meter first,
+so leave it on Always (or In Group) for an out of combat window to show.
 
 With Edit Mode's Snap option turned on, these frames snap just like Blizzard's own: to the grid, the edges and
 center of the screen, and the edges and corners of other frames, with the same red guide lines while you drag.

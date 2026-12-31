@@ -35,11 +35,13 @@ Features\Visibility.lua
 Features\GroupLayout.lua
 Features\UnitFrameElements.lua
 Features\UnitFrameText.lua
+Features\FiveSecondRule.lua
 Features\HealthBarColor.lua
 Features\TotemTimers.lua
 Features\Tooltip.lua
 Features\ToTDebuffs.lua
 Features\ExtraMovers.lua
+Features\DamageMeterWindows.lua
 Features\TotemBars.lua
 Features\SwingTimers.lua
 Features\CooldownViewer.lua

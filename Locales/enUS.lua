@@ -22,6 +22,7 @@ L.GROUP_ANCHOR_X = "X Offset"
 L.GROUP_ANCHOR_Y = "Y Offset"
 L.SHOW_SPELL_ICON = "Show Spell Icon"
 L.SHOW_SPELL_RANK = "Show Spell Rank"
+L.FIVE_SECOND_RULE = "Show Five Second Rule"
 -- Spell name, then its rank as the game words it ("Rank 2").
 L.SPELL_WITH_RANK = "%s (%s)"
 L.SPELL_ICON_LOCKED_TOOLTIP = "Blizzard already shows the spell icon while the cast bar is locked to the Player Frame."
@@ -94,6 +95,12 @@ L.TARGET_OF_TARGET = "Target of Target"
 L.FOCUS_TARGET = "Focus Target"
 L.TOASTS = "Toasts"
 L.LOOT_ROLLS = "Loot Rolls"
+-- Fallback; the Damage Meter system's own name is used when present.
+L.DAMAGE_METER = "Damage Meter"
+-- Damage Meter name, window number, and the meter type it shows: "Damage Meter 2: Healing Done".
+L.DAMAGE_METER_WINDOW = "%s %d"
+L.DAMAGE_METER_WINDOW_TYPE = "%s %d: %s"
+L.SHOW_OUT_OF_COMBAT_ONLY = "Show Only Out of Combat"
 L.GROWTH_DIRECTION = "Growth Direction"
 
 L.KEYBIND_TEXT = "Keybind Text"

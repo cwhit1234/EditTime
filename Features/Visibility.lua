@@ -40,6 +40,7 @@ function Visibility.Set(systemKey, mode)
 end
 
 local function ShouldShow(mode)
+	mode = mode or Visibility.ALWAYS
 	if editModeActive or mode == Visibility.ALWAYS then
 		return true
 	elseif mode == Visibility.IN_COMBAT then
@@ -134,7 +135,35 @@ local function HookFrame(frame, adapter)
 	end
 end
 
+-- Frames that aren't Edit Mode systems (the Damage Meter's windows). target = { frame() -> frame or nil, mode() }
+local targets = {}
+local SELF = { fadeObjects = function(frame) return { frame } end }
+
+function Visibility.RegisterTarget(target)
+	targets[#targets + 1] = target
+end
+
+-- A faded frame made new children (rows filled in while hidden): switch their mouse off too, so nothing invisible
+-- answers the mouse. Cheap: what was switched off already is skipped.
+function Visibility.DisableNewMouse(frame)
+	local state = faded[frame]
+	if state then
+		DisableMouse(frame, state.mouse)
+	end
+end
+
 local function Refresh()
+	for _, target in ipairs(targets) do
+		local frame = target.frame()
+		if frame then
+			if ShouldShow(target.mode()) then
+				Unfade(frame)
+			else
+				Fade(frame, SELF)
+			end
+		end
+	end
+
 	for _, frame in ipairs(Systems.GetRegistered()) do
 		local adapter = Systems.GetVisibilityAdapter(frame)
 		if adapter and frame.systemInfo ~= nil then

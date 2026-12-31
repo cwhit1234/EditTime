@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.0.13] - 2026-12-31
+
+### Added
+- Edit Mode boxes for the extra Damage Meter windows (Healing Done, Dispels, Interrupts and so on), with
+  Blizzard's snapping and grid. Each one's position is saved per layout.
+- A new Damage Meter window starts the same size as the first one, and keeps that size after a reload.
+- Show Only Out of Combat for each Damage Meter window, which Blizzard's Visibility setting doesn't offer.
+- Show Five Second Rule (Player Frame and Personal Resource Display): a spark runs along your mana bar for the five
+  seconds after you spend mana, while spirit regeneration is paused.
+
 ## [1.0.12] - 2026-12-18
 
 ### Added

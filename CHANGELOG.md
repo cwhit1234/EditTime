@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.14] - 2027-01-01
+
+### Added
+- Only Show Health Bar (Player Frame): removes the power bar and shows a single, taller health bar in a bronze
+  frame with one opening, with no line through the middle. The health bar, incoming heals, absorbs and the health
+  loss flash fill the opening and keep Blizzard's textures, and the fill still shows your true health percentage.
+  The combat glow and the resting glow are reshaped to fit the frame, and your name centers on its bronze name plate.
+
 ## [1.0.13] - 2026-12-31
 
 ### Added

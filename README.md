@@ -137,6 +137,13 @@ Reaction. With Class / Reaction, players show in their class color, and everyone
 depending on how they feel about you, or grey when they're tapped by someone else or offline. Each frame has its
 own setting, so you can color your target by class and keep your own frame green.
 
+**Only Show Health Bar** (Player Frame) removes the power bar and shows a single, taller health bar. The frame is
+redrawn in bronze with one opening instead of two, so there's no line through the bar and missing health shows a
+plain empty bar. The health bar, incoming heals, absorbs and the health loss flash fill the opening with Blizzard's
+own textures, and the fill still matches your health percentage. The combat and resting glows are reshaped to fit
+the frame, and your name centers on its bronze name plate. In a vehicle, or while Blizzard shows an extra power bar
+under your frame, the frame keeps Blizzard's normal look.
+
 **Show Five Second Rule** (Player Frame and Personal Resource Display) runs a spark along your mana bar for the
 five seconds after you spend mana, while your spirit regeneration is paused. When it reaches the end, full regen
 is back. It counts casts that actually took mana, so a free cast such as one with Clearcasting doesn't start it.
@@ -332,6 +339,7 @@ The bronze chat textures in `Media/ChatBronze` are built with `python tools/buil
 client's art export (run `ExportInterfaceFiles art` in the console at the login screen, with the game started
 with `-console`). The square minimap's border and mask in `Media/SquareMinimap` are drawn by
 `python tools/build_square_minimap.py`, and the totem range glow in `Media/TotemGlow` by
-`python tools/build_totem_glow.py`.
+`python tools/build_totem_glow.py`. The Player Frame art without the line between the bars, in
+`Media/PlayerHealthOnly`, is built from the art export with `python tools/build_player_health_only.py`.
 
 To check for taint, run `/console taintLog 1`, play for a while, then look for EditTime in `Logs\taint.log`.

@@ -23,6 +23,7 @@ L.GROUP_ANCHOR_Y = "Y Offset"
 L.SHOW_SPELL_ICON = "Show Spell Icon"
 L.SHOW_SPELL_RANK = "Show Spell Rank"
 L.FIVE_SECOND_RULE = "Show Five Second Rule"
+L.ONLY_SHOW_HEALTH_BAR = "Only Show Health Bar"
 -- Spell name, then its rank as the game words it ("Rank 2").
 L.SPELL_WITH_RANK = "%s (%s)"
 L.SPELL_ICON_LOCKED_TOOLTIP = "Blizzard already shows the spell icon while the cast bar is locked to the Player Frame."

@@ -35,6 +35,7 @@ Features\Visibility.lua
 Features\GroupLayout.lua
 Features\UnitFrameElements.lua
 Features\UnitFrameText.lua
+Features\PlayerHealthOnly.lua
 Features\FiveSecondRule.lua
 Features\HealthBarColor.lua
 Features\TotemTimers.lua

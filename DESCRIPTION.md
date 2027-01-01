@@ -21,6 +21,8 @@ a panel attached to Blizzard's own settings window, styled to match. Every setti
 - **Cast Bar spell icon.** Show the spell icon beside the Cast Bar after unlocking it from the Player Frame,
   just like Blizzard does while it's locked.
 - **Cast Bar spell rank.** Show the rank of the spell you're casting on the Cast Bar, like Healing Wave (Rank 2).
+- **Health only Player Frame.** Remove the power bar and the line above it, so the Player Frame shows a single,
+  taller health bar.
 - **Five second rule spark.** A spark runs along your mana bar for the five seconds after you spend mana, on the
   Player Frame, the Personal Resource Display, or both.
 - **Vertical Personal Resource Display.** Stand the health and power bars up side by side and match their height

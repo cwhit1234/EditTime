@@ -1,6 +1,8 @@
 -- Post-layout changes to the raid-style Party Frames and the Raid Frames:
 --   * Hide Own Frame: removes the player's own frame and closes the gap it leaves.
 --   * Hide Party Title: removes the "Party" label above the party frames and moves the frames up into its space.
+--   * Group Titles Beside Groups (Raid Frames, Separate Groups (Horizontal)): moves each "Group 1", "Group 2" label
+--     from above its row to the left or right of it, and closes up the rows into the space the labels took.
 --
 -- Blizzard decides which units are shown (filter, sort and group mode are set by its raid manager). Changing any of
 -- that from addon code taints the raid layout and breaks it in combat. So EditTime works only AFTER Blizzard's
@@ -18,6 +20,9 @@ local GroupLayout = {}
 ns.GroupLayout = GroupLayout
 
 local FIELD_HIDE_SELF, FIELD_HIDE_TITLE = "hideSelf", "hideTitle"
+local FIELD_TITLES_BESIDE, FIELD_TITLE_SIDE = "groupTitlesBeside", "groupTitleSide"
+local TITLE_GAP = 4          -- between a title and its row
+local BORDER_OUTSET = 3      -- Blizzard's group border reaches this far past the row
 local COMBAT_KEY = GroupLayout
 
 local hooksecurefunc, ipairs, pairs, type, wipe = hooksecurefunc, ipairs, pairs, type, wipe
@@ -30,6 +35,11 @@ local editModeActive = false
 local moved = {}      -- [button] = original points { {point, relativeTo, relativePoint, x, y}, ... }
 local parked = {}     -- [button] = true: the player's button, hidden and off screen
 local hiddenTitles = {} -- [title] = true
+local resized = {}    -- [group] = Blizzard's height, while its title row is collapsed
+local sideTitles = {} -- [title] = true: its text is aligned toward the row
+-- [group] = its height when the raid container last stacked the groups. The container stacks them by their heights at
+-- that moment, which may already be EditTime's shorter ones, so objects below a group move by the difference.
+local stackedHeights = setmetatable({}, { __mode = "k" })
 
 local function FindSystem(test)
 	for _, frame in ipairs(Systems.GetRegistered()) do
@@ -105,9 +115,21 @@ local function Restore()
 	for title in pairs(hiddenTitles) do
 		title:Show()
 	end
+	for group, height in pairs(resized) do
+		group:SetHeight(height)
+	end
+	for title in pairs(sideTitles) do
+		local text = title.GetFontString and title:GetFontString()
+		if text then
+			text:ClearAllPoints()
+			text:SetPoint("CENTER")
+		end
+	end
 	wipe(moved)
 	wipe(parked)
 	wipe(hiddenTitles)
+	wipe(resized)
+	wipe(sideTitles)
 end
 
 -- Blizzard just laid out the buttons inside `layoutFrame` again: what EditTime remembered for those buttons no
@@ -119,6 +141,7 @@ local function Forget(layoutFrame)
 	for button in pairs(parked) do
 		if button:GetParent() == layoutFrame then parked[button] = nil end
 	end
+	resized[layoutFrame] = nil -- Blizzard sized the group again
 end
 
 -- Group frames (CompactPartyFrame, CompactRaidGroupN) -----------------------------------------------------------------
@@ -236,9 +259,152 @@ local function CollapsePlayerInFlow(container)
 	Park(buttons[playerIndex])
 end
 
+-- Raid groups with their titles beside them ---------------------------------------------------------------------------
+-- Separate Groups (Horizontal) stacks the groups, each a row of members under its title (CompactRaidGroup_UpdateLayout
+-- puts the title at the top left and Member1 one title height below it). Each group's title moves beside its row, the
+-- members move up into its space, and the group gets that much shorter. The container stacked the groups (and the pets
+-- after them) by their old heights, so everything below a group moves up by the space saved above it. The container
+-- measures its size from the groups (GetBounds, the next frame), so its Edit Mode box shrinks with them.
+
+local function RaidSystem()
+	return FindSystem(Systems.IsRaidFrames)
+end
+
+local function IsSeparateHorizontal(raid)
+	local setting = Enum.EditModeUnitFrameSetting and Enum.EditModeUnitFrameSetting.RaidGroupDisplayType
+	local horizontal = Enum.RaidGroupDisplayType and Enum.RaidGroupDisplayType.SeparateGroupsHorizontal
+	if not (raid and setting and horizontal and raid:HasSetting(setting)) then return false end
+	local value = raid:GetSettingValue(setting)
+	return not issecretvalue(value) and value == horizontal
+end
+
+local function TitleSide(raid)
+	return Layouts.Get(Systems.KeyFor(raid), FIELD_TITLE_SIDE) == "RIGHT" and "RIGHT" or "LEFT"
+end
+
+-- True while the Raid Frames show their group titles beside the groups (used by Size Match too).
+function GroupLayout.TitlesBeside(raid)
+	raid = raid or RaidSystem()
+	return raid ~= nil and Layouts.Get(Systems.KeyFor(raid), FIELD_TITLES_BESIDE) == true and IsSeparateHorizontal(raid)
+end
+
+-- Blizzard's vertical offset of a frame in the container (the one it laid out, not EditTime's).
+local function LaidOutY(frame)
+	local points = moved[frame] or GetPoints(frame)
+	return points[1] and points[1][5] or 0
+end
+
+local function TitleBeside(group, side)
+	local title, first = group.title, group.memberUnitFrames and group.memberUnitFrames[1]
+	if not (title and first) then return 0 end
+	local titleHeight = title:GetHeight() or 0
+
+	if not moved[first] then -- not already moved up since Blizzard's last layout of the group
+		local points = GetPoints(first)
+		for _, p in ipairs(points) do
+			if p[2] == group then p[5] = (p[5] or 0) + titleHeight end
+		end
+		SavePoints(first)
+		SetPoints(first, points)
+	end
+	if not resized[group] then
+		local height = group:GetHeight() or 0
+		resized[group] = height
+		group:SetHeight(math.max(1, height - titleHeight))
+	end
+
+	local gap = TITLE_GAP + ((group.borderFrame and group.borderFrame:IsShown()) and BORDER_OUTSET or 0)
+	SavePoints(title)
+	title:ClearAllPoints()
+	if side == "RIGHT" then
+		title:SetPoint("LEFT", group, "RIGHT", gap, 0)
+	else
+		title:SetPoint("RIGHT", group, "LEFT", -gap, 0)
+	end
+	local text = title.GetFontString and title:GetFontString()
+	if text then
+		text:ClearAllPoints()
+		text:SetPoint(side == "RIGHT" and "LEFT" or "RIGHT") -- toward the row
+		sideTitles[title] = true
+	end
+	return titleHeight
+end
+
+local function ContainerGroups(container)
+	local groups = {}
+	for i = 1, MAX_RAID_GROUPS or 8 do
+		local group = _G["CompactRaidGroup" .. i]
+		if group and group:IsShown() and group:GetParent() == container then
+			groups[#groups + 1] = group
+		end
+	end
+	return groups
+end
+
+-- The container just stacked its groups: remember the heights it used.
+local function RememberStackedHeights(container)
+	wipe(stackedHeights)
+	for _, group in ipairs(ContainerGroups(container)) do
+		stackedHeights[group] = group:GetHeight()
+	end
+end
+
+local function TitlesBesideGroups(container, side)
+	for _, group in ipairs(ContainerGroups(container)) do
+		TitleBeside(group, side)
+	end
+end
+
+-- Moves everything the container stacked below a group by how much that group's height changed since the container
+-- stacked it: up when its title row was collapsed, back down when it came back. Runs whether or not the titles are beside
+-- the groups, so turning the option off puts the rows back where the container would have put them.
+local function Restack(container)
+	local changes = {}
+	for _, group in ipairs(ContainerGroups(container)) do
+		local stacked = stackedHeights[group] or resized[group] or group:GetHeight()
+		local change = (stacked or 0) - (group:GetHeight() or 0)
+		if change ~= 0 then
+			changes[#changes + 1] = { y = LaidOutY(group), height = change }
+		end
+	end
+	if #changes == 0 then return end
+
+	local frames, types = container.flowFrames, container.flowFrameTypes
+	if type(frames) ~= "table" or type(types) ~= "table" then return end
+	for i, object in ipairs(frames) do
+		if types[i] == "object" and type(object) == "table" and object.GetPoint and object:GetParent() == container
+			and not moved[object] then
+			local y, shift = LaidOutY(object), 0
+			for _, entry in ipairs(changes) do
+				if entry.y > y then shift = shift + entry.height end
+			end
+			if shift ~= 0 then
+				local points = GetPoints(object)
+				for _, p in ipairs(points) do
+					if p[2] == container then p[5] = (p[5] or 0) + shift end
+				end
+				SavePoints(object)
+				SetPoints(object, points)
+			end
+		end
+	end
+end
+
 -- Apply ---------------------------------------------------------------------------------------------------------------
 
 local function Apply()
+	-- Titles first: the player collapse then copies the corrected anchors. They're placed in Edit Mode too, so its
+	-- preview shows them.
+	local container = CompactRaidFrameContainer
+	local discrete = container and container:IsShown() and container.GetGroupMode and container:GetGroupMode() == "discrete"
+	local raid = RaidSystem()
+	if discrete then
+		if GroupLayout.TitlesBeside(raid) then
+			TitlesBesideGroups(container, TitleSide(raid))
+		end
+		Restack(container)
+	end
+
 	if editModeActive then return end -- Edit Mode previews fill the frames with copies of the player
 
 	local party = CompactPartyFrame
@@ -252,9 +418,8 @@ local function Apply()
 		end
 	end
 
-	local container = CompactRaidFrameContainer
 	if container and container:IsShown() and IsEnabled(Systems.IsRaidFrames, FIELD_HIDE_SELF) then
-		if container.GetGroupMode and container:GetGroupMode() == "discrete" then
+		if discrete then
 			for i = 1, MAX_RAID_GROUPS or 8 do
 				local group = _G["CompactRaidGroup" .. i]
 				if group and group:IsShown() and group:GetParent() == container then
@@ -270,10 +435,20 @@ end
 -- Everything here moves secure unit buttons, so it only ever runs out of combat (no frame passed to Combat.Run).
 
 -- Settings or state changed: undo what EditTime did, then do it again from Blizzard's layout.
+-- The raid container takes its size from its groups, measured by Blizzard after its own layouts; after EditTime's
+-- changes it measures them again, so its Edit Mode box fits the groups (Group Titles Beside Groups changes heights).
+local function RefreshContainerSize()
+	local container = CompactRaidFrameContainer
+	if container and container:IsShown() and type(container.RefreshSize) == "function" then
+		container:RefreshSize()
+	end
+end
+
 local function Refresh()
 	Combat.Run(COMBAT_KEY, function()
 		Restore()
 		Apply()
+		RefreshContainerSize()
 	end)
 end
 
@@ -316,6 +491,45 @@ Option(60, FIELD_HIDE_SELF, L.HIDE_OWN_FRAME, function(system)
 end)
 Option(61, FIELD_HIDE_TITLE, L.HIDE_PARTY_TITLE, Systems.IsPartyFrames)
 
+local function NeedsSeparateHorizontal(system)
+	if not IsSeparateHorizontal(system) then return L.GROUP_TITLES_BESIDE_TOOLTIP end
+	return nil
+end
+
+ns.RegisterOption({
+	kind = "checkbox",
+	order = 62,
+	appliesTo = Systems.IsRaidFrames,
+	label = function() return L.GROUP_TITLES_BESIDE end,
+	disabledReason = NeedsSeparateHorizontal,
+	get = function(system) return Layouts.Get(Systems.KeyFor(system), FIELD_TITLES_BESIDE) == true end,
+	set = function(system, value)
+		Layouts.Set(Systems.KeyFor(system), FIELD_TITLES_BESIDE, value or nil)
+		ns.RequestRefresh()
+	end,
+})
+
+ns.RegisterOption({
+	kind = "dropdown",
+	order = 63,
+	appliesTo = Systems.IsRaidFrames,
+	label = function() return L.GROUP_TITLE_SIDE end,
+	disabledReason = function(system)
+		local reason = NeedsSeparateHorizontal(system)
+		if reason then return reason end
+		if Layouts.Get(Systems.KeyFor(system), FIELD_TITLES_BESIDE) ~= true then return L.GROUP_TITLE_SIDE_TOOLTIP end
+		return nil
+	end,
+	get = function(system) return TitleSide(system) end,
+	set = function(system, value)
+		Layouts.Set(Systems.KeyFor(system), FIELD_TITLE_SIDE, value == "RIGHT" and "RIGHT" or nil)
+		ns.RequestRefresh()
+	end,
+	choices = function()
+		return { { value = "LEFT", text = L.DIRECTION_LEFT }, { value = "RIGHT", text = L.DIRECTION_RIGHT } }
+	end,
+})
+
 -- Hooks ---------------------------------------------------------------------------------------------------------------
 
 ns.OnReady(function()
@@ -328,7 +542,15 @@ ns.OnReady(function()
 	end
 	local container = CompactRaidFrameContainer
 	if container and type(container.LayoutFrames) == "function" then
-		hooksecurefunc(container, "LayoutFrames", OnBlizzardLayout)
+		hooksecurefunc(container, "LayoutFrames", function(self)
+			RememberStackedHeights(self)
+			OnBlizzardLayout(self)
+		end)
+	end
+	-- A Raid Frames setting changed (Groups, for Group Titles Beside Groups): lay the titles out again, or put them
+	-- back when the groups are no longer Separate Groups (Horizontal).
+	if container and type(container.UpdateSystemSetting) == "function" then
+		hooksecurefunc(container, "UpdateSystemSetting", ns.RequestRefresh)
 	end
 
 	-- Blizzard shows a button again when its unit is refreshed. A parked button goes straight back out of sight.

@@ -124,6 +124,11 @@ until combat ends. EditTime never hides or covers anyone else's frame.
 
 **Hide Party Title** removes the "Party" label above the raid style Party Frames.
 
+**Group Titles Beside Groups** (Raid Frames, with Groups set to Separate Groups (Horizontal)) moves each "Group 1",
+"Group 2" label from above its row to beside it, and closes the rows up into the space the labels took. **Group
+Title Side** puts the labels on the left or the right of the frames. Like Hide Own Frame, the frames are moved out of
+combat; if Blizzard redraws them during combat, its own layout shows until combat ends.
+
 **Hide DPS Role Icons** removes the role icon from damage dealers.
 
 **Only Tank and Healer Power Bars** removes the power bar from damage dealers and lets the health bar use the

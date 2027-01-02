@@ -151,6 +151,9 @@ local function RaidSize(raid, dimension)
 		local horizontal = displayType == types.SeparateGroupsHorizontal
 		local sample = _G.CompactRaidGroup1
 		local title = sample and sample.title and sample.title:GetHeight() or GROUP_TITLE_HEIGHT
+		if horizontal and ns.GroupLayout and ns.GroupLayout.TitlesBeside(raid) then
+			title = 0 -- Group Titles Beside Groups: no title row
+		end
 		local groups = ceil(members / MEMBERS_PER_GROUP)
 		local groupWidth, groupHeight = GroupSize(memberWidth, memberHeight, title, horizontal,
 			SettingOn(raid, "DisplayBorder"))

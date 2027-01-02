@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.15] - 2027-01-02
+
+### Added
+- Group Titles Beside Groups (Raid Frames, Separate Groups (Horizontal)): moves the "Group 1", "Group 2" labels
+  beside their rows, on the left or the right, and closes the rows up into the space the labels took.
+
 ## [1.0.14] - 2027-01-01
 
 ### Added
